@@ -1,0 +1,293 @@
+<section
+  aria-labelledby="tree-shaking-heading"
+  class="ng-card ui-card-stage space-y-6 p-6"
+>
+  <!-- Header + Tree Shake Controls -->
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="max-w-2xl space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          class="inline-flex items-center rounded border border-ng-purple/40 bg-ng-purple/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-purple"
+        >
+          Tree Shaking do Angular Ivy
+        </span>
+        <span class="font-mono text-xs text-ng-text-subtle">
+          {{ metrics().keptCount }} / {{ metrics().totalCount }} blocos no bundle
+        </span>
+      </div>
+
+      <h2 id="tree-shaking-heading" class="display-title text-xl font-bold text-ng-text">
+        Sacudindo a Árvore no Build: folhas sem uso caem do bundle
+      </h2>
+
+      <p class="text-sm leading-[1.65] text-ng-text-muted">
+        No Ivy, cada componente vira um conjunto pequeno de instruções (<code class="font-mono text-ng-text">ɵɵ*</code>)
+        conectado a partir de <code class="font-mono text-ng-text">&lt;app-root&gt;</code>. Quando o bundler sacode
+        a árvore de dependências, os galhos ativos permanecem firmes e as folhas não utilizadas caem fora do bundle —
+        reduzindo <strong class="text-ng-text">tamanho (KB)</strong> e <strong class="text-ng-text">memória (MB)</strong>.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button
+        type="button"
+        data-testid="tree-shake-btn"
+        [attr.aria-pressed]="isShaken()"
+        (click)="toggleTreeShake()"
+        [class]="
+          'cyber-button text-xs ' +
+          (isShaken() ? 'cyber-button-emerald' : 'cyber-button-rose')
+        "
+      >
+        {{ isShaken() ? 'Restaurar folhas' : 'Sacudir árvore' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Gradual Metrics + Progress Bars: Bundle KB & Memory MB -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs font-semibold text-ng-text-muted">Bundle JavaScript</span>
+        <span
+          data-testid="bundle-savings-badge"
+          class="rounded border border-ng-success/35 bg-ng-success/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-ng-success"
+        >
+          -{{ displayedSavedBundleKb() }} KB ({{ displayedBundlePct() }}%)
+        </span>
+      </div>
+
+      <div class="flex items-baseline gap-2 font-mono">
+        <span data-testid="bundle-after-kb" class="text-2xl font-black tabular-nums text-ng-text">
+          {{ displayedBundleKb() }} KB
+        </span>
+        <span class="text-xs text-ng-text-subtle">
+          de {{ metrics().beforeBundleKb }} KB originais
+        </span>
+      </div>
+
+      <div
+        role="progressbar"
+        data-testid="bundle-progress"
+        aria-label="Tamanho restante do bundle em KB"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="metrics().beforeBundleKb"
+        [attr.aria-valuenow]="displayedBundleKb()"
+        class="h-2.5 w-full overflow-hidden rounded-full border border-ng-border/70 bg-ng-surface"
+      >
+        <div
+          data-testid="bundle-progress-fill"
+          class="h-full w-full origin-left rounded-full bg-ng-success transition-transform duration-75 ease-linear"
+          [style.transform]="'scaleX(' + bundleBarRatio() + ')'"
+        ></div>
+      </div>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs font-semibold text-ng-text-muted">Memória de Runtime Estimada</span>
+        <span
+          data-testid="memory-savings-badge"
+          class="rounded border border-ng-info/35 bg-ng-info/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-ng-info"
+        >
+          -{{ displayedSavedMemoryMb() }} MB ({{ displayedMemoryPct() }}%)
+        </span>
+      </div>
+
+      <div class="flex items-baseline gap-2 font-mono">
+        <span data-testid="memory-after-mb" class="text-2xl font-black tabular-nums text-ng-text">
+          {{ displayedMemoryMb() }} MB
+        </span>
+        <span class="text-xs text-ng-text-subtle">
+          de {{ metrics().beforeMemoryMb }} MB sem tree shake
+        </span>
+      </div>
+
+      <div
+        role="progressbar"
+        data-testid="memory-progress"
+        aria-label="Memória estimada em runtime em MB"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="metrics().beforeMemoryMb"
+        [attr.aria-valuenow]="displayedMemoryMb()"
+        class="h-2.5 w-full overflow-hidden rounded-full border border-ng-border/70 bg-ng-surface"
+      >
+        <div
+          data-testid="memory-progress-fill"
+          class="h-full w-full origin-left rounded-full bg-ng-info transition-transform duration-75 ease-linear"
+          [style.transform]="'scaleX(' + memoryBarRatio() + ')'"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Tree Node Card Template -->
+  <ng-template #shakeNode let-id="id" let-roleLabel="roleLabel" let-delayMs="delayMs">
+    @let node = nodeView(id);
+    <button
+      type="button"
+      [attr.data-testid]="'tree-node-' + node.id"
+      [attr.data-shaken]="node.isShaken"
+      [attr.data-used]="node.isUsed"
+      [attr.aria-hidden]="node.isShaken ? 'true' : null"
+      [attr.tabindex]="node.isShaken ? -1 : null"
+      [disabled]="node.id === rootId"
+      [style.animation-delay.ms]="node.isShaken ? delayMs : 0"
+      (click)="toggleNodeUsage(node.id)"
+      [class]="
+        'ui-btn flex w-full flex-col justify-between space-y-2 rounded-xl border p-3.5 text-left transition-colors ' +
+        nodeCardClass(node)
+      "
+    >
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <span
+            [class]="
+              'rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ' +
+              categoryBadgeClass(node.category)
+            "
+          >
+            {{ categoryLabel(node.category) }}
+          </span>
+
+          <span class="font-mono text-[10px] font-bold text-ng-text-subtle">
+            @if (node.isShaken) {
+              CAINDO...
+            } @else if (node.isUsed) {
+              {{ roleLabel }} • EM USO
+            } @else {
+              FOLHA SEM USO
+            }
+          </span>
+        </div>
+
+        <div class="font-mono text-xs font-bold text-ng-text">
+          {{ node.name }}
+        </div>
+
+        <div class="font-mono text-[11px] text-ng-text-subtle">
+          {{ node.selector }}
+        </div>
+
+        <p class="text-[11px] leading-relaxed text-ng-text-muted">
+          {{ node.summary }}
+        </p>
+      </div>
+
+      <div class="space-y-1.5 border-t border-ng-border/60 pt-2">
+        <div class="flex flex-wrap gap-1">
+          @for (instr of node.instructions; track instr) {
+            <code class="rounded border border-ng-border bg-ng-surface px-1.5 py-0.5 font-mono text-[10px] text-ng-text-muted">
+              {{ instr }}
+            </code>
+          }
+        </div>
+        <div class="flex items-center justify-between font-mono text-[11px] text-ng-text-subtle">
+          <span>{{ node.bundleKb }} KB</span>
+          <span>{{ node.memoryMb }} MB</span>
+        </div>
+      </div>
+    </button>
+  </ng-template>
+
+  <!-- 3-Level Dependency Tree Canopy -->
+  <div class="space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-ng-text-subtle">
+        Árvore de Dependências (clique nos galhos ou folhas para simular uso)
+      </h3>
+      <span class="font-mono text-[11px] text-ng-text-subtle">
+        Folhas podadas: <strong data-testid="removed-count" class="text-ng-text">{{ metrics().removedCount }}</strong>
+      </span>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-ng-border/70 bg-ng-bg/50 px-4 pt-5 pb-10">
+      <div
+        data-testid="tree-shake-canopy"
+        [class.ivy-tree-shaking]="isTreeShaking()"
+        class="flex flex-col items-center"
+      >
+        <!-- Level 0: Root -->
+        <div class="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ng-text-subtle">
+          Raiz (Entry Point)
+        </div>
+        <div class="w-full max-w-xs">
+          <ng-container
+            *ngTemplateOutlet="shakeNode; context: { id: rootId, roleLabel: 'RAIZ', delayMs: 0 }"
+          />
+        </div>
+
+        <!-- Fork 0 -> 1 -->
+        <div class="grid w-full max-w-4xl grid-cols-2">
+          @for (branch of branches; track branch.branchId) {
+            <div
+              [attr.data-testid]="'tree-edge-' + branch.branchId"
+              [class]="
+                'h-4 transition-colors duration-200 ' +
+                ($first ? 'ml-[50%] border-l-2 ' : 'mr-[50%] border-r-2 ') +
+                edgeClass(branch.branchId)
+              "
+            ></div>
+          }
+        </div>
+        <div class="grid w-full max-w-4xl grid-cols-2">
+          @for (branch of branches; track branch.branchId) {
+            <div
+              [class]="
+                'h-4 border-t-2 transition-colors duration-200 ' +
+                ($first ? 'ml-[50%] rounded-tl-sm border-l-2 ' : 'mr-[50%] rounded-tr-sm border-r-2 ') +
+                edgeClass(branch.branchId)
+              "
+            ></div>
+          }
+        </div>
+
+        <!-- Level 1 (Branches) & Level 2 (Leaves) -->
+        <div class="grid w-full grid-cols-1 gap-6 lg:grid-cols-2">
+          @for (branch of branches; track branch.branchId; let branchIdx = $index) {
+            <div class="flex flex-col items-center">
+              <div class="w-full max-w-md">
+                <ng-container
+                  *ngTemplateOutlet="
+                    shakeNode;
+                    context: { id: branch.branchId, roleLabel: 'GALHO', delayMs: 0 }
+                  "
+                />
+              </div>
+
+              <!-- Fork 1 -> 2 -->
+              <div class="grid w-full grid-cols-2">
+                @for (leafId of branch.leafIds; track leafId) {
+                  <div
+                    [attr.data-testid]="'tree-edge-' + leafId"
+                    [class]="
+                      'h-5 border-t-2 transition-colors duration-200 ' +
+                      ($first ? 'ml-[50%] rounded-tl-sm border-l-2 ' : 'mr-[50%] rounded-tr-sm border-r-2 ') +
+                      edgeClass(leafId)
+                    "
+                  ></div>
+                }
+              </div>
+
+              <!-- Leaves -->
+              <div class="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+                @for (leafId of branch.leafIds; track leafId; let leafIdx = $index) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      shakeNode;
+                      context: {
+                        id: leafId,
+                        roleLabel: 'FOLHA',
+                        delayMs: leafDelayMs(branchIdx * 2 + leafIdx)
+                      }
+                    "
+                  />
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

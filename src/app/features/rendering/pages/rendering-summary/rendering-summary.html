@@ -1,0 +1,261 @@
+<div class="mx-auto max-w-5xl space-y-8 pb-10">
+  <!-- Hero / Header -->
+  <header class="space-y-3 border-b border-ng-border pb-6">
+    <h1 class="display-title text-balance text-3xl font-black tracking-tight text-ng-text sm:text-4xl">
+      Como o <span class="ng-gradient-text">Angular Ivy</span> transforma código em pixels?
+    </h1>
+
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text-muted sm:text-base">
+      Entenda a diferença entre <strong class="text-ng-text">DOM Real</strong>,
+      <strong class="text-ng-text">Shadow DOM</strong>,
+      <strong class="text-ng-text">Virtual DOM (React)</strong> e a
+      <strong class="text-ng-text">Renderização Incremental do Ivy</strong> — além de
+      <code class="font-mono text-ng-text">TView</code>, <code class="font-mono text-ng-text">LView</code>,
+      <code class="font-mono text-ng-text">Render Tree</code> e <strong class="text-ng-text">Tree Shaking</strong>.
+    </p>
+  </header>
+
+  <!-- Seção 1: Analogias dos 4 mundos do DOM -->
+  <section aria-labelledby="dom-analogies-heading" class="space-y-4">
+    <div class="space-y-1">
+      <h2 id="dom-analogies-heading" class="display-title text-xl font-bold text-ng-text">
+        1. Quatro jeitos de lidar com a tela (sem jargão pesado)
+      </h2>
+      <p class="text-sm text-ng-text-muted">
+        Antes de olhar os ponteiros internos do Ivy, veja a diferença prática entre cada arquitetura de DOM.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      @for (card of conceptCards; track card.id) {
+        <article
+          [attr.data-testid]="'concept-card-' + card.id"
+          class="ng-card ui-item-card flex flex-col justify-between space-y-3 p-5"
+        >
+          <div class="space-y-2.5">
+            <span
+              [class]="'inline-flex items-center rounded border px-2.5 py-0.5 font-mono text-xs font-semibold ' + card.badgeClasses"
+            >
+              {{ card.badge }}
+            </span>
+
+            <h3 class="display-title text-lg font-bold text-ng-text">
+              {{ card.title }}
+            </h3>
+
+            <p class="font-mono text-xs font-semibold text-ng-purple">
+              {{ card.analogyTitle }}
+            </p>
+
+            <p class="text-xs leading-[1.65] text-ng-text-muted">
+              {{ card.analogy }}
+            </p>
+
+            @if (card.analogySteps?.length) {
+              <div
+                [attr.data-testid]="'concept-steps-' + card.id"
+                class="space-y-1.5 rounded-lg border border-ng-border/80 bg-ng-bg/80 p-3"
+              >
+                <div class="font-mono text-[11px] font-bold text-ng-text">
+                  Na prática, passo a passo:
+                </div>
+                <ol class="space-y-1 text-xs leading-relaxed text-ng-text-muted">
+                  @for (stepLine of card.analogySteps; track stepLine) {
+                    <li>{{ stepLine }}</li>
+                  }
+                </ol>
+              </div>
+            }
+
+            <p class="text-xs leading-[1.65] text-ng-text-subtle">
+              {{ card.howItWorks }}
+            </p>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <p class="rounded-lg border border-ng-border bg-ng-bg px-3 py-2 text-xs font-medium text-ng-text">
+              {{ card.highlight }}
+            </p>
+
+            @if (card.futureNote) {
+              <p
+                data-testid="shadow-dom-future-note"
+                class="rounded-lg border border-ng-purple/35 bg-ng-purple/10 px-3 py-2 text-xs leading-relaxed text-ng-purple"
+              >
+                {{ card.futureNote }}
+              </p>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- Tabela Comparativa -->
+  <section aria-label="Comparação rápida entre DOM Real, Virtual DOM, Ivy e Shadow DOM" class="ng-card ui-card-stage space-y-4 p-6">
+    <h2 class="display-title text-lg font-bold text-ng-text">
+      Comparação rápida: Ivy vs Virtual DOM vs Shadow DOM
+    </h2>
+
+    <div class="overflow-x-auto rounded-xl border border-ng-border">
+      <table class="w-full border-collapse text-left text-xs">
+        <thead class="bg-ng-bg font-mono text-[11px] text-ng-text-subtle">
+          <tr class="border-b border-ng-border">
+            <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Abordagem</th>
+            <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Analogia</th>
+            <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Como atualiza a tela</th>
+            <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Custo de memória</th>
+            <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Tree Shaking</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-ng-border bg-ng-surface text-ng-text-muted">
+          @for (row of comparisonRows; track row.id) {
+            <tr>
+              <td class="whitespace-nowrap px-4 py-3 font-mono font-bold text-ng-text">{{ row.technology }}</td>
+              <td class="px-4 py-3">{{ row.analogy }}</td>
+              <td class="px-4 py-3">{{ row.updateStrategy }}</td>
+              <td class="px-4 py-3">{{ row.memoryCost }}</td>
+              <td class="px-4 py-3">{{ row.treeShakingNote }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Seção 2: Template (TView), Logical Tree (LView) e Render Tree (RNode) -->
+  <section aria-labelledby="ivy-trees-heading" class="ng-card ui-card-stage space-y-5 p-6">
+    <div class="space-y-1">
+      <span class="inline-flex items-center rounded border border-ng-info/35 bg-ng-info/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-info">
+        2. Anatomia Interna do Ivy
+      </span>
+      <h2 id="ivy-trees-heading" class="display-title text-xl font-bold text-ng-text">
+        Template (<code class="font-mono">TView</code>), Logical Tree (<code class="font-mono">LView</code>) &amp; Render Tree (<code class="font-mono">RNode</code>)
+      </h2>
+      <p class="text-sm text-ng-text-muted">
+        O Angular separa o que é <strong class="text-ng-text">molde estático compartilhado</strong> do que é
+        <strong class="text-ng-text">estado vivo por instância</strong> e dos <strong class="text-ng-text">nós reais pintados no navegador</strong>.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      @for (treeCard of structureCards; track treeCard.id) {
+        <article
+          [attr.data-testid]="'ivy-tree-' + treeCard.id"
+          class="flex flex-col justify-between space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4"
+        >
+          <div class="space-y-2">
+            <span [class]="'inline-block rounded border px-2 py-0.5 font-mono text-[11px] font-semibold ' + treeCard.badgeClasses">
+              {{ treeCard.badge }}
+            </span>
+            <h3 class="display-title text-base font-bold text-ng-text">
+              {{ treeCard.title }}
+            </h3>
+            <p class="font-mono text-[11px] text-ng-text-subtle">
+              {{ treeCard.formalName }}
+            </p>
+            <p class="text-xs italic leading-relaxed text-ng-text-muted">
+              "{{ treeCard.analogy }}"
+            </p>
+            <p class="text-xs leading-relaxed text-ng-text-muted">
+              {{ treeCard.description }}
+            </p>
+          </div>
+          <p class="rounded-lg border border-ng-border bg-ng-surface px-2.5 py-2 font-mono text-[11px] text-ng-text">
+            {{ treeCard.lifecycleNote }}
+          </p>
+        </article>
+      }
+    </div>
+
+    <!-- Analogia final: Para decorar -->
+    <aside
+      data-testid="ivy-anatomy-mnemonic"
+      class="rounded-xl border border-ng-purple/40 bg-ng-purple/10 p-4 space-y-1.5"
+    >
+      <div class="font-mono text-xs font-bold uppercase tracking-wider text-ng-purple">
+        {{ anatomyMnemonic.title }}
+      </div>
+      <p class="text-sm leading-[1.65] text-ng-text">
+        {{ anatomyMnemonic.text }}
+      </p>
+    </aside>
+  </section>
+
+  <!-- Seção 3: Tree Shaking Interativo -->
+  <app-tree-shaking-lab class="block" />
+
+  <!-- Seção 4: Ciclo de Acionamento do Angular Ivy -->
+  <section
+    aria-labelledby="ivy-activation-cycle-heading"
+    data-testid="ivy-activation-cycle-card"
+    class="ng-card ui-card-stage space-y-5 p-6"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="space-y-1">
+        <span class="inline-flex items-center rounded border border-ng-purple/35 bg-ng-purple/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-purple">
+          4. Ciclo de Acionamento do Angular Ivy
+        </span>
+        <h2 id="ivy-activation-cycle-heading" class="display-title text-xl font-bold text-ng-text">
+          O que o Ivy executa quando algo muda?
+        </h2>
+      </div>
+      <span class="rounded border border-ng-border bg-ng-bg px-2.5 py-1 font-mono text-[11px] text-ng-text-subtle">
+        rf &amp; 1 (montagem inicial) vs rf &amp; 2 (atualizações)
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
+      @for (actStep of activationSteps; track actStep.id) {
+        <article class="flex flex-col justify-between space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4">
+          <div class="space-y-2">
+            <span
+              [class]="'inline-flex items-center rounded border px-2 py-0.5 font-mono text-[11px] font-bold ' + actStep.accentClasses"
+            >
+              {{ actStep.step }}
+            </span>
+            <h3 class="display-title text-sm font-bold text-ng-text">
+              {{ actStep.title }}
+            </h3>
+            <p class="text-xs leading-relaxed text-ng-text-muted">
+              {{ actStep.description }}
+            </p>
+          </div>
+          <code class="block rounded-lg border border-ng-border bg-ng-surface px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ng-text">
+            {{ actStep.ivyFn }}
+          </code>
+        </article>
+      }
+    </div>
+
+    <p class="rounded-lg border border-ng-border bg-ng-bg px-3.5 py-2.5 text-xs leading-relaxed text-ng-text-muted">
+      Na montagem inicial o Ivy roda <code class="font-mono text-ng-text">rf &amp; 1</code> (cria nós) e
+      <code class="font-mono text-ng-text">rf &amp; 2</code> (bindings). Nos cliques seguintes, apenas
+      <code class="font-mono text-ng-text">rf &amp; 2</code> executa para atualizar só o que mudou.
+    </p>
+  </section>
+
+  <!-- Seção 5: CTA para o Visualizador Completo do Ciclo Ivy -->
+  <section aria-label="Abrir laboratório completo do Angular Ivy">
+    <a
+      [routerLink]="labCta.route"
+      data-testid="cta-ivy-cycle"
+      class="ng-card ng-card-interactive ui-item-card group block space-y-2.5 p-6"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="rounded border border-ng-purple/35 bg-ng-purple/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-purple">
+          {{ labCta.badge }}
+        </span>
+        <span class="font-mono text-xs font-semibold text-ng-purple transition-transform group-hover:translate-x-0.5">
+          {{ labCta.buttonLabel }}
+        </span>
+      </div>
+      <h2 class="display-title text-lg font-bold text-ng-text">
+        {{ labCta.title }}
+      </h2>
+      <p class="text-xs leading-[1.65] text-ng-text-muted sm:text-sm">
+        {{ labCta.description }}
+      </p>
+    </a>
+  </section>
+</div>
