@@ -77,6 +77,30 @@
       </p>
     </a>
 
+    <a
+      routerLink="/rendering"
+      data-testid="card-browser"
+      class="ng-card ng-card-interactive ui-item-card group block space-y-2.5 p-5"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span
+          class="inline-flex items-center rounded border border-ng-info/35 bg-ng-info/10 px-2 py-0.5 font-mono text-[11px] font-medium text-ng-info"
+        >
+          03 • Browser
+        </span>
+        <span class="font-mono text-[11px] text-ng-purple transition-transform group-hover:translate-x-0.5">
+          Disponível →
+        </span>
+      </div>
+      <h2 class="display-title text-base font-semibold text-ng-text">
+        Renderização &amp; DOM
+      </h2>
+      <p class="text-xs leading-[1.65] text-ng-text-muted">
+        Explore o motor Angular Ivy (<code class="font-mono text-ng-text">TView</code>/<code class="font-mono text-ng-text">LView</code>),
+        Tree Shaking na árvore de dependências e atualização cirúrgica no DOM Real.
+      </p>
+    </a>
+
     @for (module of upcomingModules; track module.id) {
       <article
         aria-disabled="true"
