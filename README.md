@@ -39,11 +39,11 @@ A plataforma é modular e foi desenhada para cobrir os conceitos fundamentais e 
   O primeiro laboratório interativo da plataforma. Permite acompanhar em câmera lenta toda a linha do tempo de um componente — desde a alocação de memória no construtor, passando pela sincronização de inputs e projeção de conteúdo, até a montagem da view e o descarte final.
 * **02 • Detecção de Mudanças (`/change-detection`):**
   Comparação interativa entre **Zone.js (Clássico)** e **Zoneless + Signals**, mostrando em câmera lenta como `Default` (Eager) e `OnPush` percorrem a árvore de componentes, além de um guia com resumo e analogias dos erros mais comuns.
+* **03 • Renderização & DOM (`/rendering`):**
+  Visão guiada de como o **Angular Ivy** compila templates em instruções `ɵɵ*` (`rf & 1` vs `rf & 2`), cria o `TView` no `firstCreatePass`, compara slots na `LView` (`LView` + `LContainer`), realiza Tree Shaking interativo e avança até o **Browser Paint** e os callbacks pós-pintura (`afterNextRender` e `afterEveryRender`).
 
 ### 🟡 O que está por vir (Roadmap Futuro)
 
-* **03 • Renderização & DOM:**
-  Inspeção desacelerada de quando a View é montada e quando os callbacks pós-pintura (`afterNextRender`, `afterEveryRender`) disparam no navegador.
 * **04 • Injeção de Dependências (DI Tree):**
   Navegação visual pela árvore hierárquica de injetores (`ElementInjector` → `EnvironmentInjector`) mostrando a resolução de instâncias, escopos, modificadores e o `NullInjectorError`.
 * **05 • Grafo de Reatividade (Signals):**
