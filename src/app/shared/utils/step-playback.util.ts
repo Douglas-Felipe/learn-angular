@@ -1,4 +1,4 @@
-import { DestroyRef, effect, inject, signal, Signal, untracked } from '@angular/core';
+import { DestroyRef, inject, signal, Signal } from '@angular/core';
 
 export interface StepPlayback {
   readonly stepIndex: Signal<number>;
@@ -16,15 +16,12 @@ export interface StepPlayback {
  */
 export function createStepPlayback(
   totalSteps: Signal<number>,
-  intervalMs: number | Signal<number>
+  intervalMs: number
 ): StepPlayback {
   const destroyRef = inject(DestroyRef);
   const stepIndexSignal = signal(0);
   const isPlayingSignal = signal(false);
   let timerId: ReturnType<typeof setInterval> | null = null;
-
-  const resolveInterval = (): number =>
-    typeof intervalMs === 'function' ? intervalMs() : intervalMs;
 
   const stop = (): void => {
     if (timerId !== null) {
@@ -46,18 +43,6 @@ export function createStepPlayback(
       stop();
     }
   };
-
-  if (typeof intervalMs === 'function') {
-    effect(() => {
-      const nextMs = intervalMs();
-      untracked(() => {
-        if (isPlayingSignal() && timerId !== null) {
-          clearInterval(timerId);
-          timerId = setInterval(advanceOne, nextMs);
-        }
-      });
-    });
-  }
 
   return {
     stepIndex: stepIndexSignal.asReadonly(),
@@ -104,7 +89,7 @@ export function createStepPlayback(
         stepIndexSignal.set(0);
       }
       isPlayingSignal.set(true);
-      timerId = setInterval(advanceOne, resolveInterval());
+      timerId = setInterval(advanceOne, intervalMs);
     },
   };
 }

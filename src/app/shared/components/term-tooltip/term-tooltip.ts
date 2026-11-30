@@ -1,25 +1,50 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 
 @Component({
   selector: 'app-term-tooltip',
   templateUrl: './term-tooltip.html',
 })
 export class TermTooltip {
+  private static nextId = 0;
+
   readonly label = input.required<string>();
   readonly title = input.required<string>();
   readonly description = input.required<string>();
 
-  protected readonly isOpen = signal(false);
+  protected readonly tooltipId = `term-tooltip-${++TermTooltip.nextId}`;
 
-  protected open(): void {
-    this.isOpen.set(true);
+  private readonly isHovered = signal(false);
+  private readonly isFocused = signal(false);
+  private readonly isPinned = signal(false);
+
+  protected readonly isOpen = computed(
+    () => this.isHovered() || this.isFocused() || this.isPinned()
+  );
+
+  protected openHover(): void {
+    this.isHovered.set(true);
   }
 
-  protected close(): void {
-    this.isOpen.set(false);
+  protected closeHover(): void {
+    this.isHovered.set(false);
   }
 
-  protected toggle(): void {
-    this.isOpen.update((open) => !open);
+  protected openFocus(): void {
+    this.isFocused.set(true);
+  }
+
+  protected closeFocus(): void {
+    this.isFocused.set(false);
+    this.isPinned.set(false);
+  }
+
+  protected togglePin(): void {
+    this.isPinned.update((pinned) => !pinned);
+  }
+
+  protected closeAll(): void {
+    this.isHovered.set(false);
+    this.isFocused.set(false);
+    this.isPinned.set(false);
   }
 }
