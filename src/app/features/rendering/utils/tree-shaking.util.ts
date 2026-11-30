@@ -5,45 +5,7 @@ import {
   TreeShakeNodeId,
   TreeShakeNodeView,
 } from '../interfaces/rendering.interface';
-
-function roundOneDecimal(value: number): number {
-  return Math.round(value * 10) / 10;
-}
-
-function computeReductionPct(saved: number, total: number): number {
-  return total > 0 ? Math.round((saved / total) * 100) : 0;
-}
-
-/**
- * Applies a strong cubic ease-out curve clamped to [0, 1].
- */
-export function easeOutCubic(progress: number): number {
-  const clamped = Math.min(1, Math.max(0, progress));
-  return 1 - Math.pow(1 - clamped, 3);
-}
-
-/**
- * Interpolates gradually between `from` and `to` using ease-out easing and fixed decimal precision.
- */
-export function interpolateValue(
-  from: number,
-  to: number,
-  progress: number,
-  decimals: 0 | 1
-): number {
-  const raw = from + (to - from) * easeOutCubic(progress);
-  return decimals === 0 ? Math.round(raw) : roundOneDecimal(raw);
-}
-
-/**
- * Computes a normalized [0, 1] scale ratio for GPU-composited progress bars.
- */
-export function computeBarRatio(current: number, max: number): number {
-  if (max <= 0) {
-    return 0;
-  }
-  return Math.min(1, Math.max(0, Math.round((current / max) * 1000) / 1000));
-}
+import { computeReductionPct, roundOneDecimal } from './metric-tween.util';
 
 /**
  * Returns the initial set of nodes marked as active in the application template.
@@ -53,22 +15,34 @@ export function getDefaultUsedNodeIds(): ReadonlySet<TreeShakeNodeId> {
 }
 
 /**
- * Resolves whether a node is effectively reachable from `<app-root>`.
- * A child node becomes unreachable whenever any ancestor is unused.
+ * Resolves whether a node is effectively reachable from a root node (`parentId === null`).
+ * A child node becomes unreachable whenever any ancestor is unused or a cycle is detected.
  */
 export function isNodeReachable(
   nodeId: TreeShakeNodeId,
   usedIds: ReadonlySet<TreeShakeNodeId>,
-  nodes: readonly TreeShakeNodeDefinition[] = TREE_SHAKE_NODES
+  nodes: readonly TreeShakeNodeDefinition[] = TREE_SHAKE_NODES,
+  visited: Set<TreeShakeNodeId> = new Set()
 ): boolean {
-  if (nodeId === 'app-root') {
+  if (visited.has(nodeId)) {
+    return false;
+  }
+
+  const node = nodes.find((item) => item.id === nodeId);
+  if (!node) {
+    return false;
+  }
+
+  if (node.parentId === null) {
     return true;
   }
+
   if (!usedIds.has(nodeId)) {
     return false;
   }
-  const node = nodes.find((item) => item.id === nodeId);
-  return node?.parentId ? isNodeReachable(node.parentId, usedIds, nodes) : false;
+
+  visited.add(nodeId);
+  return isNodeReachable(node.parentId, usedIds, nodes, visited);
 }
 
 /**

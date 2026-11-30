@@ -1,26 +1,24 @@
 import { TREE_SHAKE_NODES } from '../data/tree-shaking.data';
+import { TreeShakeNodeDefinition } from '../interfaces/rendering.interface';
 import {
   buildTreeShakeNodes,
-  computeBarRatio,
   computeTreeShakeMetrics,
-  easeOutCubic,
   getDefaultUsedNodeIds,
-  interpolateValue,
   isNodeReachable,
 } from './tree-shaking.util';
 
 describe('tree-shaking.util', () => {
-  it('should return default used node ids (app-root, header-bar, counter-card, unused-date-pipe)', () => {
+  it('should return default used node ids (app-root, header-bar, counter-card, fancy-date-pipe)', () => {
     const used = getDefaultUsedNodeIds();
     expect(Array.from(used).sort()).toEqual([
       'app-root',
       'counter-card',
+      'fancy-date-pipe',
       'header-bar',
-      'unused-date-pipe',
     ]);
   });
 
-  it('should always keep app-root reachable and cascade unreachability to leaves when branch is unused', () => {
+  it('should keep any root (parentId === null) reachable, cascade unreachability, and guard against cycles', () => {
     const emptyUsed = new Set<'app-root' | 'header-bar'>();
     expect(isNodeReachable('app-root', emptyUsed)).toBe(true);
     expect(isNodeReachable('header-bar', emptyUsed)).toBe(false);
@@ -39,6 +37,51 @@ describe('tree-shaking.util', () => {
 
     // Missing node definition returns false safely
     expect(isNodeReachable('header-bar', new Set(['header-bar']), [])).toBe(false);
+
+    // Custom root id (parentId === null) without hardcoding 'app-root'
+    const customNodes: TreeShakeNodeDefinition[] = [
+      {
+        id: 'header-bar',
+        name: 'CustomRoot',
+        selector: '<custom-root>',
+        category: 'component',
+        parentId: null,
+        defaultUsed: true,
+        bundleKb: 10,
+        memoryMb: 1,
+        instructions: ['ɵɵdefineComponent'],
+        summary: 'Root customizado',
+      },
+      {
+        id: 'legacy-modal',
+        name: 'ChildModal',
+        selector: '<child-modal>',
+        category: 'component',
+        parentId: 'header-bar',
+        defaultUsed: true,
+        bundleKb: 15,
+        memoryMb: 1.5,
+        instructions: ['ɵɵelement'],
+        summary: 'Filho do root customizado',
+      },
+    ];
+    expect(isNodeReachable('header-bar', new Set(), customNodes)).toBe(true);
+    expect(isNodeReachable('legacy-modal', new Set(['legacy-modal']), customNodes)).toBe(true);
+
+    // Cyclic parent graph terminates safely returning false
+    const cyclicNodes: TreeShakeNodeDefinition[] = [
+      {
+        ...customNodes[0],
+        parentId: 'legacy-modal',
+      },
+      {
+        ...customNodes[1],
+        parentId: 'header-bar',
+      },
+    ];
+    expect(
+      isNodeReachable('legacy-modal', new Set(['header-bar', 'legacy-modal']), cyclicNodes)
+    ).toBe(false);
   });
 
   it('should mark unused leaf nodes as shaken while keeping used leaf attached after tree shake', () => {
@@ -51,12 +94,12 @@ describe('tree-shaking.util', () => {
       'app-root',
       'header-bar',
       'counter-card',
-      'unused-date-pipe',
+      'fancy-date-pipe',
     ]);
 
     const afterShake = buildTreeShakeNodes(used, true);
     expect(afterShake.filter((n) => n.isShaken).map((n) => n.id)).toEqual([
-      'ng-form-dir',
+      'tooltip-legacy-dir',
       'legacy-modal',
       'chart-widget',
     ]);
@@ -64,7 +107,7 @@ describe('tree-shaking.util', () => {
       'app-root',
       'header-bar',
       'counter-card',
-      'unused-date-pipe',
+      'fancy-date-pipe',
     ]);
   });
 
@@ -116,25 +159,5 @@ describe('tree-shaking.util', () => {
     expect(emptyMetrics.bundleReductionPct).toBe(0);
     expect(emptyMetrics.memoryReductionPct).toBe(0);
     expect(emptyMetrics.totalCount).toBe(0);
-  });
-
-  it('should ease, interpolate values with 0 or 1 decimal, and compute clamped bar ratios', () => {
-    expect(easeOutCubic(-0.5)).toBe(0);
-    expect(easeOutCubic(0)).toBe(0);
-    expect(easeOutCubic(0.5)).toBeCloseTo(0.875, 5);
-    expect(easeOutCubic(1)).toBe(1);
-    expect(easeOutCubic(1.5)).toBe(1);
-
-    expect(interpolateValue(225, 64, 0, 0)).toBe(225);
-    expect(interpolateValue(225, 64, 0.5, 0)).toBe(84);
-    expect(interpolateValue(225, 64, 1, 0)).toBe(64);
-    expect(interpolateValue(14.8, 4.3, 0.5, 1)).toBe(5.6);
-    expect(interpolateValue(14.8, 4.3, 1, 1)).toBe(4.3);
-
-    expect(computeBarRatio(112.5, 225)).toBe(0.5);
-    expect(computeBarRatio(-10, 225)).toBe(0);
-    expect(computeBarRatio(300, 225)).toBe(1);
-    expect(computeBarRatio(50, 0)).toBe(0);
-    expect(computeBarRatio(50, -5)).toBe(0);
   });
 });

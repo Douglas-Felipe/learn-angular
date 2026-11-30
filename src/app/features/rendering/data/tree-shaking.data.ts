@@ -5,11 +5,11 @@ export const TREE_SHAKE_ROOT_ID: TreeShakeNodeId = 'app-root';
 export const TREE_SHAKE_BRANCHES: readonly TreeShakeBranch[] = [
   {
     branchId: 'header-bar',
-    leafIds: ['ng-form-dir', 'legacy-modal'],
+    leafIds: ['tooltip-legacy-dir', 'legacy-modal'],
   },
   {
     branchId: 'counter-card',
-    leafIds: ['unused-date-pipe', 'chart-widget'],
+    leafIds: ['fancy-date-pipe', 'chart-widget'],
   },
 ];
 
@@ -28,7 +28,7 @@ export const TREE_SHAKE_NODES: readonly TreeShakeNodeDefinition[] = [
     bundleKb: 24,
     memoryMb: 1.8,
     instructions: ['ɵɵdefineComponent', 'ɵɵelementStart', 'ɵɵtextInterpolate'],
-    summary: 'Raiz da aplicação — sempre incluída como entry point do bundle.',
+    summary: 'Raiz Standalone da aplicação — entry point preservado pelo grafo de ES Modules.',
   },
   {
     id: 'header-bar',
@@ -40,7 +40,7 @@ export const TREE_SHAKE_NODES: readonly TreeShakeNodeDefinition[] = [
     bundleKb: 18,
     memoryMb: 1.1,
     instructions: ['ɵɵelement', 'ɵɵproperty', 'ɵɵlistener'],
-    summary: 'Galho ativo no template principal.',
+    summary: 'Galho referenciado em imports e usado no template principal.',
   },
   {
     id: 'counter-card',
@@ -52,10 +52,10 @@ export const TREE_SHAKE_NODES: readonly TreeShakeNodeDefinition[] = [
     bundleKb: 22,
     memoryMb: 1.4,
     instructions: ['ɵɵconditional', 'ɵɵtextInterpolate1'],
-    summary: 'Galho ativo com Signals e @if na tela.',
+    summary: 'Galho ativo com Signals e @if no template — mantém suas instruções ɵɵ*.',
   },
   {
-    id: 'ng-form-dir',
+    id: 'tooltip-legacy-dir',
     name: 'TooltipLegacyDirective',
     selector: '[appTooltipLegacy]',
     category: 'directive',
@@ -64,7 +64,7 @@ export const TREE_SHAKE_NODES: readonly TreeShakeNodeDefinition[] = [
     bundleKb: 19,
     memoryMb: 1.2,
     instructions: ['ɵɵdefineDirective', 'ɵɵhostProperty'],
-    summary: 'Folha importada no módulo do cabeçalho, mas sem uso no template.',
+    summary: 'Diretiva fora do template ativo: sem referência alcançável, suas instruções ɵɵ* caem no build.',
   },
   {
     id: 'legacy-modal',
@@ -76,10 +76,10 @@ export const TREE_SHAKE_NODES: readonly TreeShakeNodeDefinition[] = [
     bundleKb: 46,
     memoryMb: 3.2,
     instructions: ['ɵɵi18n', 'ɵɵpipe', 'ɵɵtemplate'],
-    summary: 'Folha ligada ao cabeçalho antigo, porém nunca renderizada na tela.',
+    summary: 'Componente órfão sem uso em templates ou rotas: código e instruções ɵɵi18n são removidos.',
   },
   {
-    id: 'unused-date-pipe',
+    id: 'fancy-date-pipe',
     name: 'FancyDatePipe',
     selector: '| fancyDate',
     category: 'pipe',
@@ -88,7 +88,7 @@ export const TREE_SHAKE_NODES: readonly TreeShakeNodeDefinition[] = [
     bundleKb: 28,
     memoryMb: 1.6,
     instructions: ['ɵɵpipe', 'ɵɵpipeBind1'],
-    summary: 'Folha em uso no template do card — permanece firme após a poda.',
+    summary: 'Pipe usado no template do card — mantido junto às instruções ɵɵpipe no bundle final.',
   },
   {
     id: 'chart-widget',
@@ -99,7 +99,7 @@ export const TREE_SHAKE_NODES: readonly TreeShakeNodeDefinition[] = [
     defaultUsed: false,
     bundleKb: 68,
     memoryMb: 4.5,
-    instructions: ['ɵɵcanvasBridge', 'ɵɵafterNextRender'],
-    summary: 'Folha pesada importada no card, mas fora do template ativo.',
+    instructions: ['ɵɵdefer', 'ɵɵstyleMap', 'ɵɵelement'],
+    summary: 'Widget pesado sem uso alcançável: nem o componente nem ɵɵdefer/ɵɵstyleMap entram no chunk principal.',
   },
 ];

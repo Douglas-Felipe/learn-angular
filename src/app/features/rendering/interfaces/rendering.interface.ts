@@ -4,10 +4,12 @@ export type TreeShakeNodeId =
   | 'counter-card'
   | 'legacy-modal'
   | 'chart-widget'
-  | 'unused-date-pipe'
-  | 'ng-form-dir';
+  | 'fancy-date-pipe'
+  | 'tooltip-legacy-dir';
 
 export type TreeShakeNodeCategory = 'component' | 'pipe' | 'directive';
+
+export type RenderingAccentTone = 'info' | 'purple' | 'warning' | 'success';
 
 export interface TreeShakeNodeDefinition {
   readonly id: TreeShakeNodeId;
@@ -46,6 +48,37 @@ export interface TreeShakeMetrics {
   readonly totalCount: number;
 }
 
+export interface DisplayedTreeShakeMetrics {
+  readonly bundleKb: number;
+  readonly memoryMb: number;
+  readonly savedBundleKb: number;
+  readonly savedMemoryMb: number;
+  readonly bundlePct: number;
+  readonly memoryPct: number;
+  readonly bundleBarRatio: number;
+  readonly memoryBarRatio: number;
+}
+
+export type RenderingTermId =
+  | 'tview'
+  | 'lview'
+  | 'lcontainer'
+  | 'rnode'
+  | 'firstCreatePass'
+  | 'renderFlags'
+  | 'ivyInstructions'
+  | 'bindingUpdated'
+  | 'reactiveConsumer'
+  | 'afterNextRender'
+  | 'afterEveryRender';
+
+export interface RenderingTermEntry {
+  readonly id: RenderingTermId;
+  readonly label: string;
+  readonly title: string;
+  readonly description: string;
+}
+
 export interface DomConceptCard {
   readonly id: 'real-dom' | 'virtual-dom' | 'angular-ivy' | 'shadow-dom';
   readonly badge: string;
@@ -54,7 +87,7 @@ export interface DomConceptCard {
   readonly analogy: string;
   readonly howItWorks: string;
   readonly highlight: string;
-  readonly badgeClasses: string;
+  readonly accent: RenderingAccentTone;
   readonly analogySteps?: readonly string[];
   readonly futureNote?: string;
 }
@@ -76,7 +109,7 @@ export interface IvyStructureCard {
   readonly analogy: string;
   readonly description: string;
   readonly lifecycleNote: string;
-  readonly badgeClasses: string;
+  readonly accent: RenderingAccentTone;
 }
 
 export interface RenderingLabCta {
@@ -87,20 +120,22 @@ export interface RenderingLabCta {
   readonly buttonLabel: string;
 }
 
+export type IvyFlowStepId = 'trigger' | 'template' | 'memory' | 'dom' | 'browser';
+export type IvyCycleMode = 'initial' | 'update';
+export type LayerHighlightState = 'active' | 'done' | 'idle';
+
 export interface IvyActivationStep {
-  readonly id: 'trigger' | 'template' | 'memory' | 'dom';
+  readonly id: IvyFlowStepId;
   readonly step: string;
   readonly title: string;
   readonly ivyFn: string;
   readonly description: string;
-  readonly accentClasses: string;
+  readonly accent: RenderingAccentTone;
 }
 
-export type IvyFlowStepId = 'trigger' | 'template' | 'memory' | 'dom';
-export type LayerHighlightState = 'active' | 'done' | 'idle';
-
 export interface TemplateMoldPoint {
-  readonly id: 'title' | 'clicks';
+  readonly id: 'title' | 'clicks' | 'button';
+  readonly slotIndex: number;
   readonly badge: string;
   readonly label: string;
   readonly detail: string;
@@ -109,6 +144,7 @@ export interface TemplateMoldPoint {
 
 export interface MemoryComparisonRow {
   readonly id: 'title' | 'clicks';
+  readonly slotIndex: number;
   readonly label: string;
   readonly prevValue: string;
   readonly nextValue: string;
@@ -116,7 +152,17 @@ export interface MemoryComparisonRow {
   readonly statusBadge: string;
 }
 
+export interface BrowserRenderHookState {
+  readonly id: 'afterNextRender' | 'afterEveryRender';
+  readonly name: string;
+  readonly frequency: string;
+  readonly executed: boolean;
+  readonly statusBadge: string;
+  readonly description: string;
+}
+
 export interface IvyFlowStep {
+  readonly mode: IvyCycleMode;
   readonly stepId: IvyFlowStepId;
   readonly stepNumber: number;
   readonly shortLabel: string;
@@ -130,6 +176,13 @@ export interface IvyFlowStep {
   readonly arrowStates: readonly LayerHighlightState[];
   readonly triggerClicks: number;
   readonly domClicks: number;
+  readonly memoryRevealed: boolean;
+  readonly titleUpdatedNow: boolean;
+  readonly staticNodesCreatedNow: boolean;
   readonly domUpdatedNow: boolean;
+  readonly browserPaintActive: boolean;
   readonly memoryRows: readonly MemoryComparisonRow[];
+  readonly browserHooks: readonly BrowserRenderHookState[];
+  readonly activeDebuggerBlockId: IvyFlowStepId;
+  readonly debuggerDebugLine: string;
 }
