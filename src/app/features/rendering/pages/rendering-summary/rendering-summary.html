@@ -9,9 +9,32 @@
       Entenda a diferença entre <strong class="text-ng-text">DOM Real</strong>,
       <strong class="text-ng-text">Shadow DOM</strong>,
       <strong class="text-ng-text">Virtual DOM (React)</strong> e a
-      <strong class="text-ng-text">Renderização Incremental do Ivy</strong> — além de
-      <code class="font-mono text-ng-text">TView</code>, <code class="font-mono text-ng-text">LView</code>,
-      <code class="font-mono text-ng-text">Render Tree</code> e <strong class="text-ng-text">Tree Shaking</strong>.
+      <strong class="text-ng-text">Renderização do Ivy (inspirada no Incremental DOM)</strong> — além de
+      <app-term-tooltip
+        data-testid="summary-term-tview"
+        [label]="glossary.tview.label"
+        [title]="glossary.tview.title"
+        [description]="glossary.tview.description"
+      />,
+      <app-term-tooltip
+        data-testid="summary-term-lview"
+        [label]="glossary.lview.label"
+        [title]="glossary.lview.title"
+        [description]="glossary.lview.description"
+      />,
+      <app-term-tooltip
+        data-testid="summary-term-lcontainer"
+        [label]="glossary.lcontainer.label"
+        [title]="glossary.lcontainer.title"
+        [description]="glossary.lcontainer.description"
+      />,
+      <app-term-tooltip
+        data-testid="summary-term-rnode"
+        [label]="glossary.rnode.label"
+        [title]="glossary.rnode.title"
+        [description]="glossary.rnode.description"
+      />
+      e <strong class="text-ng-text">Tree Shaking</strong>.
     </p>
   </header>
 
@@ -34,7 +57,7 @@
         >
           <div class="space-y-2.5">
             <span
-              [class]="'inline-flex items-center rounded border px-2.5 py-0.5 font-mono text-xs font-semibold ' + card.badgeClasses"
+              [class]="'inline-flex items-center rounded border px-2.5 py-0.5 font-mono text-xs font-semibold ' + accentBadgeClasses[card.accent]"
             >
               {{ card.badge }}
             </span>
@@ -123,17 +146,23 @@
     </div>
   </section>
 
-  <!-- Seção 2: Template (TView), Logical Tree (LView) e Render Tree (RNode) -->
+  <!-- Seção 2: Template (TView), Logical Tree (LView & LContainer) e Render Tree (RNode) -->
   <section aria-labelledby="ivy-trees-heading" class="ng-card ui-card-stage space-y-5 p-6">
     <div class="space-y-1">
       <span class="inline-flex items-center rounded border border-ng-info/35 bg-ng-info/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-info">
         2. Anatomia Interna do Ivy
       </span>
       <h2 id="ivy-trees-heading" class="display-title text-xl font-bold text-ng-text">
-        Template (<code class="font-mono">TView</code>), Logical Tree (<code class="font-mono">LView</code>) &amp; Render Tree (<code class="font-mono">RNode</code>)
+        Template (<code class="font-mono">TView</code>), Logical Tree (<code class="font-mono">LView</code> / <code class="font-mono">LContainer</code>) &amp; Render Tree (<code class="font-mono">RNode</code>)
       </h2>
       <p class="text-sm text-ng-text-muted">
-        O Angular separa o que é <strong class="text-ng-text">molde estático compartilhado</strong> do que é
+        O Angular separa o que é <strong class="text-ng-text">molde estático compartilhado</strong> (criado no
+        <app-term-tooltip
+          data-testid="summary-term-first-create-pass"
+          [label]="glossary.firstCreatePass.label"
+          [title]="glossary.firstCreatePass.title"
+          [description]="glossary.firstCreatePass.description"
+        />) do que é
         <strong class="text-ng-text">estado vivo por instância</strong> e dos <strong class="text-ng-text">nós reais pintados no navegador</strong>.
       </p>
     </div>
@@ -145,7 +174,7 @@
           class="flex flex-col justify-between space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4"
         >
           <div class="space-y-2">
-            <span [class]="'inline-block rounded border px-2 py-0.5 font-mono text-[11px] font-semibold ' + treeCard.badgeClasses">
+            <span [class]="'inline-block rounded border px-2 py-0.5 font-mono text-[11px] font-semibold ' + accentBadgeClasses[treeCard.accent]">
               {{ treeCard.badge }}
             </span>
             <h3 class="display-title text-base font-bold text-ng-text">
@@ -183,9 +212,9 @@
   </section>
 
   <!-- Seção 3: Tree Shaking Interativo -->
-  <app-tree-shaking-lab class="block" />
+  <app-tree-shaking-lab class="block" sectionBadge="3. Tree Shaking do Angular Ivy" />
 
-  <!-- Seção 4: Ciclo de Acionamento do Angular Ivy -->
+  <!-- Seção 4: Ciclo de Acionamento do Angular Ivy & Browser -->
   <section
     aria-labelledby="ivy-activation-cycle-heading"
     data-testid="ivy-activation-cycle-card"
@@ -194,23 +223,26 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="space-y-1">
         <span class="inline-flex items-center rounded border border-ng-purple/35 bg-ng-purple/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-purple">
-          4. Ciclo de Acionamento do Angular Ivy
+          4. Ciclo de Acionamento do Angular Ivy &amp; Browser
         </span>
         <h2 id="ivy-activation-cycle-heading" class="display-title text-xl font-bold text-ng-text">
-          O que o Ivy executa quando algo muda?
+          O que o Ivy executa quando algo muda (até o Paint)?
         </h2>
       </div>
-      <span class="rounded border border-ng-border bg-ng-bg px-2.5 py-1 font-mono text-[11px] text-ng-text-subtle">
-        rf &amp; 1 (montagem inicial) vs rf &amp; 2 (atualizações)
-      </span>
+      <app-term-tooltip
+        data-testid="summary-term-render-flags"
+        [label]="glossary.renderFlags.label"
+        [title]="glossary.renderFlags.title"
+        [description]="glossary.renderFlags.description"
+      />
     </div>
 
-    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5">
       @for (actStep of activationSteps; track actStep.id) {
         <article class="flex flex-col justify-between space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4">
           <div class="space-y-2">
             <span
-              [class]="'inline-flex items-center rounded border px-2 py-0.5 font-mono text-[11px] font-bold ' + actStep.accentClasses"
+              [class]="'inline-flex items-center rounded border px-2 py-0.5 font-mono text-[11px] font-bold ' + accentStepClasses[actStep.accent]"
             >
               {{ actStep.step }}
             </span>
@@ -221,7 +253,7 @@
               {{ actStep.description }}
             </p>
           </div>
-          <code class="block rounded-lg border border-ng-border bg-ng-surface px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ng-text">
+          <code class="block break-words rounded-lg border border-ng-border bg-ng-surface px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ng-text">
             {{ actStep.ivyFn }}
           </code>
         </article>
@@ -230,8 +262,21 @@
 
     <p class="rounded-lg border border-ng-border bg-ng-bg px-3.5 py-2.5 text-xs leading-relaxed text-ng-text-muted">
       Na montagem inicial o Ivy roda <code class="font-mono text-ng-text">rf &amp; 1</code> (cria nós) e
-      <code class="font-mono text-ng-text">rf &amp; 2</code> (bindings). Nos cliques seguintes, apenas
-      <code class="font-mono text-ng-text">rf &amp; 2</code> executa para atualizar só o que mudou.
+      <code class="font-mono text-ng-text">rf &amp; 2</code> (bindings), disparando
+      <app-term-tooltip
+        data-testid="summary-term-after-next-render"
+        [label]="glossary.afterNextRender.label"
+        [title]="glossary.afterNextRender.title"
+        [description]="glossary.afterNextRender.description"
+      /> +
+      <app-term-tooltip
+        data-testid="summary-term-after-every-render"
+        [label]="glossary.afterEveryRender.label"
+        [title]="glossary.afterEveryRender.title"
+        [description]="glossary.afterEveryRender.description"
+      /> após o Paint.
+      Nos cliques seguintes, apenas <code class="font-mono text-ng-text">rf &amp; 2</code> +
+      <code class="font-mono text-ng-text">afterEveryRender</code> executam.
     </p>
   </section>
 

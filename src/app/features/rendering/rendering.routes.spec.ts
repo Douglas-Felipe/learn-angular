@@ -19,15 +19,13 @@ describe('RENDERING_ROUTES', () => {
 
     expect(summaryRoute.path).toBe('resumo');
     expect(summaryRoute.title).toBe('Renderização & DOM • Resumo');
-    expect(summaryRoute.data?.docsUrl).toBe(
-      'https://blog.angular.dev/ivys-internal-data-structures-f410509c7480'
-    );
+    expect(summaryRoute.data?.docsUrl).toBe('https://angular.dev/guide/templates');
     expect(await summaryRoute.loadComponent?.()).toBe(RenderingSummary);
 
     expect(ivyCycleRoute.path).toBe('ciclo-ivy');
     expect(ivyCycleRoute.title).toBe('Renderização & DOM • Ciclo do Angular Ivy');
     expect(ivyCycleRoute.data?.docsUrl).toBe(
-      'https://blog.angular.dev/ivys-internal-data-structures-f410509c7480'
+      'https://angular.dev/guide/components/lifecycle#aftereveryrender-and-afternextrender'
     );
     expect(await ivyCycleRoute.loadComponent?.()).toBe(IvyCycleWorkbench);
   });

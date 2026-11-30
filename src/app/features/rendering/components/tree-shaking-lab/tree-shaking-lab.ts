@@ -1,6 +1,6 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { TREE_CATEGORY_CLASSES } from '../../data/ivy-visual.config';
+import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { TermTooltip } from '../../../../shared/components/term-tooltip/term-tooltip';
+import { RENDERING_GLOSSARY } from '../../data/rendering-glossary.data';
 import {
   METRIC_TWEEN_STEPS,
   METRIC_TWEEN_TICK_MS,
@@ -8,18 +8,14 @@ import {
   TREE_SHAKE_DURATION_MS,
   TREE_SHAKE_ROOT_ID,
 } from '../../data/tree-shaking.data';
-import {
-  TreeShakeNodeCategory,
-  TreeShakeNodeId,
-  TreeShakeNodeView,
-} from '../../interfaces/rendering.interface';
+import { TreeShakeNodeId, TreeShakeNodeView } from '../../interfaces/rendering.interface';
+import { buildDisplayedTreeShakeMetrics, interpolateValue } from '../../utils/metric-tween.util';
 import {
   buildTreeShakeNodes,
-  computeBarRatio,
   computeTreeShakeMetrics,
   getDefaultUsedNodeIds,
-  interpolateValue,
 } from '../../utils/tree-shaking.util';
+import { TreeShakeNode } from '../tree-shake-node/tree-shake-node';
 
 const INITIAL_METRICS = computeTreeShakeMetrics(
   buildTreeShakeNodes(getDefaultUsedNodeIds(), false),
@@ -27,17 +23,20 @@ const INITIAL_METRICS = computeTreeShakeMetrics(
 );
 
 @Component({
-  imports: [NgTemplateOutlet],
+  imports: [TermTooltip, TreeShakeNode],
   selector: 'app-tree-shaking-lab',
   templateUrl: './tree-shaking-lab.html',
 })
 export class TreeShakingLab {
+  readonly sectionBadge = input('Tree Shaking do Angular Ivy');
+
   private readonly destroyRef = inject(DestroyRef);
   private tweenTimerId: ReturnType<typeof setInterval> | null = null;
   private shakeTimerId: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly rootId = TREE_SHAKE_ROOT_ID;
   protected readonly branches = TREE_SHAKE_BRANCHES;
+  protected readonly ivyInstructionsTerm = RENDERING_GLOSSARY.ivyInstructions;
 
   protected readonly usedNodeIds = signal<ReadonlySet<TreeShakeNodeId>>(getDefaultUsedNodeIds());
   protected readonly isShaken = signal(false);
@@ -58,28 +57,13 @@ export class TreeShakingLab {
     computeTreeShakeMetrics(this.nodes(), this.isShaken())
   );
 
-  protected readonly displayedSavedBundleKb = computed(() =>
-    Math.round(this.metrics().beforeBundleKb - this.displayedBundleKb())
-  );
-
-  protected readonly displayedSavedMemoryMb = computed(
-    () => Math.round((this.metrics().beforeMemoryMb - this.displayedMemoryMb()) * 10) / 10
-  );
-
-  protected readonly displayedBundlePct = computed(() =>
-    Math.round(computeBarRatio(this.displayedSavedBundleKb(), this.metrics().beforeBundleKb) * 100)
-  );
-
-  protected readonly displayedMemoryPct = computed(() =>
-    Math.round(computeBarRatio(this.displayedSavedMemoryMb(), this.metrics().beforeMemoryMb) * 100)
-  );
-
-  protected readonly bundleBarRatio = computed(() =>
-    computeBarRatio(this.displayedBundleKb(), this.metrics().beforeBundleKb)
-  );
-
-  protected readonly memoryBarRatio = computed(() =>
-    computeBarRatio(this.displayedMemoryMb(), this.metrics().beforeMemoryMb)
+  protected readonly displayedMetrics = computed(() =>
+    buildDisplayedTreeShakeMetrics(
+      this.displayedBundleKb(),
+      this.displayedMemoryMb(),
+      this.metrics().beforeBundleKb,
+      this.metrics().beforeMemoryMb
+    )
   );
 
   constructor() {
@@ -124,16 +108,6 @@ export class TreeShakingLab {
     this.animateMetricsToTarget();
   }
 
-  protected nodeCardClass(node: TreeShakeNodeView): string {
-    if (node.isShaken) {
-      return 'ivy-leaf-falling border-dashed border-ng-error/50 bg-ng-bg/60';
-    }
-    if (node.isUsed) {
-      return 'border-ng-success/45 bg-ng-success/10';
-    }
-    return 'border-ng-warning/40 bg-ng-warning/10';
-  }
-
   protected edgeClass(nodeId: TreeShakeNodeId): string {
     const node = this.nodeView(nodeId);
     if (node.isShaken) {
@@ -149,19 +123,20 @@ export class TreeShakingLab {
     return 60 + leafIndex * 70;
   }
 
-  protected categoryBadgeClass(category: TreeShakeNodeCategory): string {
-    return TREE_CATEGORY_CLASSES[category].badgeClass;
-  }
-
-  protected categoryLabel(category: TreeShakeNodeCategory): string {
-    return TREE_CATEGORY_CLASSES[category].label;
-  }
-
   private animateMetricsToTarget(): void {
     this.clearTweenTimer();
+    const target = this.metrics();
+    const prefersReducedMotion =
+      globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+
+    if (prefersReducedMotion) {
+      this.displayedBundleKb.set(target.afterBundleKb);
+      this.displayedMemoryMb.set(target.afterMemoryMb);
+      return;
+    }
+
     const startBundle = this.displayedBundleKb();
     const startMemory = this.displayedMemoryMb();
-    const target = this.metrics();
     let currentStep = 0;
 
     this.tweenTimerId = setInterval(() => {

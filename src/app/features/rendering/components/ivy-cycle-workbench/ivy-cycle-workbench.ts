@@ -1,17 +1,32 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { CodeDebuggerShell } from '../../../../shared/components/code-debugger-shell/code-debugger-shell';
+import { TermTooltip } from '../../../../shared/components/term-tooltip/term-tooltip';
 import { createStepPlayback } from '../../../../shared/utils/step-playback.util';
+import { getStepPillClass } from '../../../../shared/utils/stepper-classes.util';
 import {
-  IVY_LAYER_FUNCTIONS,
+  IVY_FLOW_STEPS_COPY,
   IVY_PLAYBACK_INTERVAL_MS,
+  MEMORY_STATUS_BADGES,
   STATIC_PROFILE_TITLE,
   TEMPLATE_MOLD_POINTS,
   TRIGGER_PULSE_DURATION_MS,
 } from '../../data/ivy-cycle.data';
-import { ARROW_CLASSES, LAYER_CARD_CLASSES } from '../../data/ivy-visual.config';
-import { IvyFlowStepId } from '../../interfaces/rendering.interface';
-import { buildIvyFlowSteps } from '../../utils/ivy-cycle.util';
+import {
+  ARROW_BASE_CLASS,
+  ARROW_CLASSES,
+  IVY_DEBUGGER_THEME,
+  LAYER_CARD_BASE_CLASS,
+  LAYER_CARD_CLASSES,
+  MODE_BUTTON_BASE_CLASS,
+  MODE_BUTTON_STATE_CLASSES,
+} from '../../data/ivy-visual.config';
+import { RENDERING_GLOSSARY } from '../../data/rendering-glossary.data';
+import { IvyCycleMode, IvyFlowStepId } from '../../interfaces/rendering.interface';
+import { buildIvyDebuggerBlocks, buildIvyFlowSteps } from '../../utils/ivy-cycle.util';
+import { IvyBrowserPaintCard } from '../ivy-browser-paint-card/ivy-browser-paint-card';
 
 @Component({
+  imports: [CodeDebuggerShell, IvyBrowserPaintCard, TermTooltip],
   selector: 'app-ivy-cycle-workbench',
   templateUrl: './ivy-cycle-workbench.html',
 })
@@ -21,14 +36,16 @@ export class IvyCycleWorkbench {
 
   protected readonly profileTitle = STATIC_PROFILE_TITLE;
   protected readonly moldPoints = TEMPLATE_MOLD_POINTS;
-  protected readonly layerIvyFunctions = IVY_LAYER_FUNCTIONS;
+  protected readonly waitingMemoryBadge = MEMORY_STATUS_BADGES.waiting;
+  protected readonly glossary = RENDERING_GLOSSARY;
 
+  protected readonly mode = signal<IvyCycleMode>('initial');
   protected readonly prevClicks = signal(0);
   protected readonly nextClicks = signal(0);
   protected readonly isButtonPulsing = signal(false);
 
   protected readonly steps = computed(() =>
-    buildIvyFlowSteps(this.prevClicks(), this.nextClicks())
+    buildIvyFlowSteps(this.mode(), this.prevClicks(), this.nextClicks())
   );
 
   private readonly playback = createStepPlayback(
@@ -39,13 +56,30 @@ export class IvyCycleWorkbench {
   protected readonly stepIndex = this.playback.stepIndex;
   protected readonly isPlaying = this.playback.isPlaying;
   protected readonly currentStep = computed(() => this.steps()[this.stepIndex()]);
+  protected readonly layerCopy = computed(() => IVY_FLOW_STEPS_COPY[this.mode()]);
+  protected readonly debuggerBlocks = computed(() => buildIvyDebuggerBlocks(this.currentStep()));
+  protected readonly debuggerTheme = computed(() => IVY_DEBUGGER_THEME[this.currentStep().stepId]);
 
   constructor() {
     this.destroyRef.onDestroy(() => this.clearPulseTimer());
   }
 
+  protected selectMode(nextMode: IvyCycleMode): void {
+    this.playback.reset();
+    this.mode.set(nextMode);
+    if (nextMode === 'initial') {
+      this.prevClicks.set(0);
+      this.nextClicks.set(0);
+      return;
+    }
+    if (this.prevClicks() === this.nextClicks()) {
+      this.nextClicks.update((count) => count + 1);
+    }
+  }
+
   protected triggerEvent(): void {
     this.playback.reset();
+    this.mode.set('update');
     this.prevClicks.set(this.nextClicks());
     this.nextClicks.update((count) => count + 1);
 
@@ -58,14 +92,12 @@ export class IvyCycleWorkbench {
   }
 
   protected toggleAutoPlay(): void {
-    if (!this.isPlaying() && this.prevClicks() === this.nextClicks()) {
-      this.triggerEvent();
-    }
     this.playback.togglePlay();
   }
 
   protected reset(): void {
     this.playback.reset();
+    this.mode.set('initial');
     this.prevClicks.set(0);
     this.nextClicks.set(0);
     this.clearPulseTimer();
@@ -84,28 +116,23 @@ export class IvyCycleWorkbench {
     this.playback.goTo(index);
   }
 
+  protected modeButtonClass(buttonMode: IvyCycleMode): string {
+    const state = this.mode() === buttonMode ? 'active' : 'idle';
+    return MODE_BUTTON_BASE_CLASS + MODE_BUTTON_STATE_CLASSES[state];
+  }
+
   protected layerCardClass(layerId: IvyFlowStepId): string {
     const state = this.currentStep().layerStates[layerId];
-    return (
-      'ng-card flex flex-col justify-between space-y-4 p-5 transition-colors duration-200 ' +
-      LAYER_CARD_CLASSES[layerId][state]
-    );
+    return LAYER_CARD_BASE_CLASS + LAYER_CARD_CLASSES[layerId][state];
   }
 
   protected arrowClass(arrowIndex: number): string {
     const state = this.currentStep().arrowStates[arrowIndex];
-    return 'flex items-center justify-center transition-colors duration-200 ' + ARROW_CLASSES[state];
+    return ARROW_BASE_CLASS + ARROW_CLASSES[state];
   }
 
   protected stepPillClass(index: number): string {
-    const current = this.stepIndex();
-    const stateClasses =
-      index === current
-        ? 'border-ng-purple bg-ng-purple/15 text-ng-text'
-        : index < current
-          ? 'border-ng-success/40 bg-ng-success/10 text-ng-text-muted hover:border-ng-purple/50'
-          : 'border-ng-border bg-ng-bg text-ng-text-subtle hover:border-ng-purple/50 hover:text-ng-text';
-    return `ui-btn ui-pill rounded-lg border px-3 py-2 text-left font-mono text-xs font-semibold ${stateClasses}`;
+    return getStepPillClass(index, this.stepIndex());
   }
 
   private clearPulseTimer(): void {

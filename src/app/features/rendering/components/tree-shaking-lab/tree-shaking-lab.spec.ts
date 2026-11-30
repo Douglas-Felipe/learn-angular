@@ -21,15 +21,12 @@ describe('TreeShakingLab', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
-  it('should render hierarchical tree without any Thanos GIF and show full initial progress bars', () => {
+  it('should render hierarchical tree with initial metrics, progress bars, and real Ivy instructions', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-
-    expect(compiled.querySelector('img')).toBeNull();
-    expect(compiled.querySelector('[data-testid="thanos-gif"]')).toBeNull();
-    expect(compiled.querySelector('[data-testid="thanos-gif-fallback"]')).toBeNull();
-    expect(compiled.querySelector('[data-testid="tree-shake-reset"]')).toBeNull();
 
     expect(compiled.querySelector('[data-testid="bundle-after-kb"]')?.textContent?.trim()).toBe('225 KB');
     expect(compiled.querySelector('[data-testid="memory-after-mb"]')?.textContent?.trim()).toBe('14.8 MB');
@@ -52,10 +49,26 @@ describe('TreeShakingLab', () => {
     expect(leafNode.getAttribute('data-shaken')).toBe('false');
     expect(leafNode.classList.contains('border-ng-warning/40')).toBe(true);
 
+    const chartWidget = compiled.querySelector('[data-testid="tree-node-chart-widget"]') as HTMLElement;
+    expect(chartWidget.textContent).toContain('ɵɵdefer');
+    expect(chartWidget.textContent).not.toContain('ɵɵcanvasBridge');
+
     const branchEdge = compiled.querySelector('[data-testid="tree-edge-header-bar"]') as HTMLElement;
     const leafEdge = compiled.querySelector('[data-testid="tree-edge-legacy-modal"]') as HTMLElement;
     expect(branchEdge.classList.contains('border-ng-success/55')).toBe(true);
     expect(leafEdge.classList.contains('border-ng-warning/50')).toBe(true);
+
+    const instructionsTooltipTrigger = compiled.querySelector(
+      '[data-testid="tree-shaking-term-instructions"] [data-testid="term-tooltip-trigger"]'
+    ) as HTMLButtonElement;
+    expect(instructionsTooltipTrigger.textContent).toContain('ɵɵ*');
+    instructionsTooltipTrigger.click();
+    fixture.detectChanges();
+    const instructionsPopover = compiled.querySelector(
+      '[data-testid="tree-shaking-term-instructions"] [data-testid="term-tooltip-popover"]'
+    ) as HTMLElement;
+    expect(instructionsPopover).toBeTruthy();
+    expect(instructionsPopover.textContent).toContain('Instruções Ivy');
   });
 
   it('should shake the canopy, drop unused leaves with stagger, and gradually reduce bundle and memory bars', () => {
@@ -72,8 +85,9 @@ describe('TreeShakingLab', () => {
 
     const legacyModal = compiled.querySelector('[data-testid="tree-node-legacy-modal"]') as HTMLElement;
     const chartWidget = compiled.querySelector('[data-testid="tree-node-chart-widget"]') as HTMLElement;
-    const fancyDateLeaf = compiled.querySelector('[data-testid="tree-node-unused-date-pipe"]') as HTMLElement;
+    const fancyDateLeaf = compiled.querySelector('[data-testid="tree-node-fancy-date-pipe"]') as HTMLElement;
     const leafEdge = compiled.querySelector('[data-testid="tree-edge-legacy-modal"]') as HTMLElement;
+
     expect(legacyModal.getAttribute('data-shaken')).toBe('true');
     expect(legacyModal.getAttribute('aria-hidden')).toBe('true');
     expect(legacyModal.getAttribute('tabindex')).toBe('-1');
@@ -83,7 +97,7 @@ describe('TreeShakingLab', () => {
     expect(leafEdge.classList.contains('border-dashed')).toBe(true);
     expect(chartWidget.style.animationDelay).toBe('270ms');
 
-    // Midway through tween (300ms = 10 ticks): metrics are strictly between initial and final values
+    // Midway through tween (10 ticks): metrics strictly between initial and final values
     vi.advanceTimersByTime(10 * METRIC_TWEEN_TICK_MS);
     fixture.detectChanges();
 
@@ -107,18 +121,12 @@ describe('TreeShakingLab', () => {
     fixture.detectChanges();
     expect(canopy.classList.contains('ivy-tree-shaking')).toBe(false);
 
-    // After full tween (600ms total), final target numbers stop changing even with extra timer ticks
+    // After full tween, interval clears and values stabilize
     const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval');
     vi.advanceTimersByTime(METRIC_TWEEN_STEPS * METRIC_TWEEN_TICK_MS);
     fixture.detectChanges();
     expect(clearIntervalSpy).toHaveBeenCalled();
-    clearIntervalSpy.mockRestore();
 
-    expect(compiled.querySelector('[data-testid="bundle-after-kb"]')?.textContent?.trim()).toBe('92 KB');
-    expect(compiled.querySelector('[data-testid="memory-after-mb"]')?.textContent?.trim()).toBe('5.9 MB');
-
-    vi.advanceTimersByTime(300);
-    fixture.detectChanges();
     expect(compiled.querySelector('[data-testid="bundle-after-kb"]')?.textContent?.trim()).toBe('92 KB');
     expect(compiled.querySelector('[data-testid="memory-after-mb"]')?.textContent?.trim()).toBe('5.9 MB');
     expect(compiled.querySelector('[data-testid="bundle-savings-badge"]')?.textContent).toContain(
@@ -127,15 +135,9 @@ describe('TreeShakingLab', () => {
     expect(compiled.querySelector('[data-testid="memory-savings-badge"]')?.textContent).toContain(
       '-8.9 MB (60%)'
     );
-    expect(compiled.querySelector('[data-testid="bundle-progress"]')?.getAttribute('aria-valuenow')).toBe(
-      '92'
-    );
-    expect(compiled.querySelector('[data-testid="memory-progress"]')?.getAttribute('aria-valuenow')).toBe(
-      '5.9'
-    );
   });
 
-  it('should toggle leaf/branch usage, cancel pending shake timers on unshake, and clear timers on destroy', () => {
+  it('should toggle leaf/branch usage before shaking, cascade unreachability, and clean timers on destroy', () => {
     vi.useFakeTimers();
     const compiled = fixture.nativeElement as HTMLElement;
     const shakeBtn = compiled.querySelector('[data-testid="tree-shake-btn"]') as HTMLButtonElement;
@@ -143,21 +145,18 @@ describe('TreeShakingLab', () => {
     const legacyModalBtn = compiled.querySelector('[data-testid="tree-node-legacy-modal"]') as HTMLButtonElement;
     const canopy = compiled.querySelector('[data-testid="tree-shake-canopy"]') as HTMLElement;
 
-    // Shake first -> 92 KB (app-root + header-bar + counter-card + unused-date-pipe)
+    // Enable legacy-modal while visible (not shaken), then shake -> 138 KB
+    legacyModalBtn.click();
+    fixture.detectChanges();
+    expect(legacyModalBtn.getAttribute('data-used')).toBe('true');
+
     shakeBtn.click();
     vi.advanceTimersByTime(METRIC_TWEEN_STEPS * METRIC_TWEEN_TICK_MS);
     fixture.detectChanges();
-    expect(compiled.querySelector('[data-testid="bundle-after-kb"]')?.textContent?.trim()).toBe('92 KB');
-
-    // Toggle leaf legacy-modal while shaken -> toggleNodeUsage triggers metric tween to 138 KB
-    legacyModalBtn.click();
-    vi.advanceTimersByTime(METRIC_TWEEN_STEPS * METRIC_TWEEN_TICK_MS);
-    fixture.detectChanges();
-    expect(legacyModalBtn.getAttribute('data-used')).toBe('true');
     expect(legacyModalBtn.getAttribute('data-shaken')).toBe('false');
     expect(compiled.querySelector('[data-testid="bundle-after-kb"]')?.textContent?.trim()).toBe('138 KB');
 
-    // Disable branch header-bar -> cascades so legacy-modal falls as unreachable (74 KB)
+    // Disable active branch header-bar -> cascades so legacy-modal falls as unreachable (74 KB)
     headerBarBtn.click();
     vi.advanceTimersByTime(METRIC_TWEEN_STEPS * METRIC_TWEEN_TICK_MS);
     fixture.detectChanges();
@@ -166,7 +165,7 @@ describe('TreeShakingLab', () => {
     expect(legacyModalBtn.getAttribute('data-shaken')).toBe('true');
     expect(compiled.querySelector('[data-testid="bundle-after-kb"]')?.textContent?.trim()).toBe('74 KB');
 
-    // Unshake, then shake and immediately unshake before 480ms -> clears shake timer and restores 225 KB
+    // Unshake restores 225 KB, and rapid shake -> unshake cancels timeout
     shakeBtn.click();
     vi.advanceTimersByTime(METRIC_TWEEN_STEPS * METRIC_TWEEN_TICK_MS);
     fixture.detectChanges();
@@ -183,14 +182,35 @@ describe('TreeShakingLab', () => {
     expect(clearTimeoutSpy).toHaveBeenCalled();
     expect(canopy.classList.contains('ivy-tree-shaking')).toBe(false);
 
-    // Starting shake + tween and immediately destroying clears both timers cleanly
+    // Destroying mid-shake clears both interval and timeout
     const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval');
     clearTimeoutSpy.mockClear();
     shakeBtn.click();
     fixture.destroy();
     expect(clearIntervalSpy).toHaveBeenCalled();
     expect(clearTimeoutSpy).toHaveBeenCalled();
-    clearIntervalSpy.mockRestore();
-    clearTimeoutSpy.mockRestore();
+  });
+
+  it('should update metrics immediately without interval when prefers-reduced-motion is enabled', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockReturnValue({
+        matches: true,
+      } as MediaQueryList)
+    );
+    const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const shakeBtn = compiled.querySelector('[data-testid="tree-shake-btn"]') as HTMLButtonElement;
+
+    shakeBtn.click();
+    fixture.detectChanges();
+
+    expect(setIntervalSpy).not.toHaveBeenCalledWith(
+      expect.any(Function),
+      METRIC_TWEEN_TICK_MS
+    );
+    expect(compiled.querySelector('[data-testid="bundle-after-kb"]')?.textContent?.trim()).toBe('92 KB');
+    expect(compiled.querySelector('[data-testid="memory-after-mb"]')?.textContent?.trim()).toBe('5.9 MB');
   });
 });

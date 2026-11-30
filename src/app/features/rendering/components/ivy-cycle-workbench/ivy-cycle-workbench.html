@@ -8,7 +8,7 @@
         Angular Ivy • Fluxo Visual
       </span>
       <span class="font-mono text-xs text-ng-text-muted">
-        Gatilho → Molde → Memória Viva → DOM Real
+        Gatilho → Molde (TView) → Memória (LView) → DOM Real → Browser Paint &amp; Hooks
       </span>
     </div>
 
@@ -17,55 +17,61 @@
     </h1>
 
     <p class="max-w-3xl text-sm leading-[1.65] text-ng-text sm:text-base">
-      Clique em <strong>Disparar Evento (+1)</strong> ou no botão do cartão para
-      acompanhar em 4 etapas como o Ivy ignora partes estáticas e atualiza apenas o que mudou no DOM real.
+      Alterne entre <strong>Montagem Inicial</strong> e <strong>Atualização</strong> (<app-term-tooltip
+        data-testid="workbench-term-render-flags"
+        [label]="glossary.renderFlags.label"
+        [title]="glossary.renderFlags.title"
+        [description]="glossary.renderFlags.description"
+      />) ou clique em <strong>Disparar Evento (+1)</strong> para acompanhar como o Ivy pula o HTML estático,
+      compara slots na
+      <app-term-tooltip
+        data-testid="workbench-term-lview"
+        [label]="glossary.lview.label"
+        [title]="glossary.lview.title"
+        [description]="glossary.lview.description"
+      />
+      e conclui no <strong>Browser Paint</strong> com
+      <app-term-tooltip
+        data-testid="workbench-term-after-next-render"
+        [label]="glossary.afterNextRender.label"
+        [title]="glossary.afterNextRender.title"
+        [description]="glossary.afterNextRender.description"
+      />
+      /
+      <app-term-tooltip
+        data-testid="workbench-term-after-every-render"
+        [label]="glossary.afterEveryRender.label"
+        [title]="glossary.afterEveryRender.title"
+        [description]="glossary.afterEveryRender.description"
+      />.
     </p>
   </header>
 
-  <!-- Control Bar + Stepper + Detailed Step Explanation -->
+  <!-- Control Bar + Mode Switcher + Stepper + Detailed Step Explanation -->
   <section
     aria-label="Controles e passos do fluxo Ivy"
     class="ng-card ui-card-stage space-y-4 p-5"
   >
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ng-border/80 pb-4">
-      <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono text-xs font-semibold text-ng-text-muted">Ciclo:</span>
         <button
           type="button"
-          data-testid="trigger-event-btn"
-          (click)="triggerEvent()"
-          class="cyber-button cyber-button-emerald text-xs"
+          data-testid="ivy-mode-initial"
+          [attr.aria-pressed]="mode() === 'initial'"
+          (click)="selectMode('initial')"
+          [class]="modeButtonClass('initial')"
         >
-          Disparar Evento (+1)
+          1ª Renderização (rf &amp; 1 + rf &amp; 2)
         </button>
-
         <button
           type="button"
-          data-testid="ivy-prev-btn"
-          [disabled]="stepIndex() === 0"
-          (click)="prev()"
-          class="cyber-button cyber-button-gradient text-xs"
+          data-testid="ivy-mode-update"
+          [attr.aria-pressed]="mode() === 'update'"
+          (click)="selectMode('update')"
+          [class]="modeButtonClass('update')"
         >
-          ◀ Passo Anterior
-        </button>
-
-        <button
-          type="button"
-          data-testid="ivy-play-btn"
-          (click)="toggleAutoPlay()"
-          [attr.aria-label]="isPlaying() ? 'Pausar Auto-Play' : 'Iniciar Auto-Play'"
-          class="cyber-button cyber-button-gradient min-w-[7.5rem] text-xs"
-        >
-          {{ isPlaying() ? '⏸ Pausar' : '▶ Auto-Play' }}
-        </button>
-
-        <button
-          type="button"
-          data-testid="ivy-next-btn"
-          [disabled]="stepIndex() >= steps().length - 1"
-          (click)="next()"
-          class="cyber-button cyber-button-gradient text-xs"
-        >
-          Próximo Passo ▶
+          Atualização (rf &amp; 2)
         </button>
       </div>
 
@@ -79,11 +85,52 @@
       </button>
     </div>
 
-    <!-- 4 Stepper Pills -->
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button
+        type="button"
+        data-testid="trigger-event-btn"
+        (click)="triggerEvent()"
+        class="cyber-button cyber-button-emerald text-xs"
+      >
+        Disparar Evento (+1)
+      </button>
+
+      <button
+        type="button"
+        data-testid="ivy-prev-btn"
+        [disabled]="stepIndex() === 0"
+        (click)="prev()"
+        class="cyber-button cyber-button-gradient text-xs"
+      >
+        ◀ Passo Anterior
+      </button>
+
+      <button
+        type="button"
+        data-testid="ivy-play-btn"
+        (click)="toggleAutoPlay()"
+        [attr.aria-label]="isPlaying() ? 'Pausar Auto-Play' : 'Iniciar Auto-Play'"
+        class="cyber-button cyber-button-gradient min-w-[7.5rem] text-xs"
+      >
+        {{ isPlaying() ? '⏸ Pausar' : '▶ Auto-Play' }}
+      </button>
+
+      <button
+        type="button"
+        data-testid="ivy-next-btn"
+        [disabled]="stepIndex() >= steps().length - 1"
+        (click)="next()"
+        class="cyber-button cyber-button-gradient text-xs"
+      >
+        Próximo Passo ▶
+      </button>
+    </div>
+
+    <!-- 5 Stepper Pills -->
     <div
       role="group"
       aria-label="Etapas do fluxo"
-      class="grid grid-cols-2 gap-2 sm:grid-cols-4"
+      class="grid grid-cols-2 gap-2 sm:grid-cols-5"
     >
       @for (s of steps(); track s.stepId; let i = $index) {
         <button
@@ -138,22 +185,48 @@
     </div>
   </section>
 
-  <!-- 2x2 Grid Diagram Connected by Arrows -->
+  <!-- Live Ivy Compiled Code Debugger -->
+  <app-code-debugger-shell
+    ariaLabel="Inspeção de código compilado pelo Ivy"
+    fileName="profile-card.component.ivy.ts"
+    [breakpointLabel]="currentStep().shortLabel"
+    [breakpointBadgeClasses]="debuggerTheme().badgeClasses"
+    [breakpointDotClass]="debuggerTheme().dotClass"
+    [blocks]="debuggerBlocks()"
+  >
+    <span
+      debuggerHeaderActions
+      class="rounded border border-ng-border bg-ng-bg px-2.5 py-1 font-mono text-xs font-semibold text-ng-text-muted"
+    >
+      Modo: {{ mode() === 'initial' ? 'rf & 1 + rf & 2' : 'rf & 2 (Update)' }}
+    </span>
+    <span debuggerClassHeader>
+      &#64;Component(&#123; selector: 'app-profile-card' &#125;) • ɵcmp = ɵɵdefineComponent(...) &#123;
+    </span>
+  </app-code-debugger-shell>
+
+  <!-- 5-Layer Diagram Connected by Arrows -->
   <div class="space-y-4">
     <!-- Row 1: Camada 1 -> Camada 2 -->
     <div class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[1fr_auto_1fr]">
-      <!-- Camada 1: Gatilho (O que aconteceu) -->
+      <!-- Camada 1: Gatilho -->
       <article
         data-testid="layer-trigger"
         [attr.data-layer-state]="currentStep().layerStates.trigger"
         [class]="layerCardClass('trigger')"
       >
         <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="rounded border border-ng-purple/35 bg-ng-purple/15 px-2.5 py-0.5 font-mono text-xs font-bold text-ng-purple">
               Camada 1 • Gatilho
             </span>
-            <span class="font-mono text-xs font-medium text-ng-text">O que aconteceu</span>
+            @let triggerTerm = mode() === 'initial' ? glossary.firstCreatePass : glossary.reactiveConsumer;
+            <app-term-tooltip
+              data-testid="workbench-term-trigger"
+              [label]="triggerTerm.label"
+              [title]="triggerTerm.title"
+              [description]="triggerTerm.description"
+            />
           </div>
           <h2 class="display-title text-lg font-bold text-ng-text">
             Componente Vivo
@@ -188,9 +261,9 @@
           class="space-y-1 rounded-xl border border-ng-purple/35 bg-ng-bg px-3.5 py-2.5"
         >
           <div class="font-mono text-xs font-bold text-ng-purple">
-            Função do Ivy: <code class="text-sm text-ng-text">{{ layerIvyFunctions.trigger.fn }}</code>
+            Função do Ivy: <code class="text-sm text-ng-text">{{ layerCopy().trigger.ivyFunction }}</code>
           </div>
-          <p class="text-sm leading-relaxed text-ng-text">{{ layerIvyFunctions.trigger.note }}</p>
+          <p class="text-sm leading-relaxed text-ng-text">{{ layerCopy().trigger.ivyFunctionNote }}</p>
         </div>
       </article>
 
@@ -206,7 +279,7 @@
         </svg>
       </div>
 
-      <!-- Camada 2: O Molde do Componente (Estrutura Estática) -->
+      <!-- Camada 2: Molde (TView) -->
       <article
         data-testid="layer-template"
         [attr.data-layer-state]="currentStep().layerStates.template"
@@ -217,12 +290,15 @@
             <span class="rounded border border-ng-info/35 bg-ng-info/15 px-2.5 py-0.5 font-mono text-xs font-bold text-ng-info">
               Camada 2 • Molde (TView)
             </span>
-            <span class="rounded border border-ng-border bg-ng-bg px-2.5 py-0.5 font-mono text-xs font-medium text-ng-text">
-              Não muda entre renderizações
-            </span>
+            <app-term-tooltip
+              data-testid="workbench-term-tview"
+              [label]="glossary.tview.label"
+              [title]="glossary.tview.title"
+              [description]="glossary.tview.description"
+            />
           </div>
           <h2 class="display-title text-lg font-bold text-ng-text">
-            Estrutura Estática
+            Slots Estáticos vs. Dinâmicos
           </h2>
         </div>
 
@@ -231,7 +307,7 @@
             <div
               [attr.data-testid]="'mold-point-' + point.id"
               [class]="
-                'space-y-1.5 rounded-xl border p-3.5 ' +
+                'space-y-1 rounded-xl border p-3 ' +
                 (point.isDynamic
                   ? 'border-ng-purple/45 bg-ng-purple/10'
                   : 'border-ng-border bg-ng-bg opacity-85')
@@ -240,7 +316,7 @@
               <div class="flex items-center justify-between gap-2">
                 <span
                   [class]="
-                    'font-mono text-sm font-bold ' +
+                    'font-mono text-xs font-bold ' +
                     (point.isDynamic ? 'text-ng-purple' : 'text-ng-text')
                   "
                 >
@@ -248,17 +324,17 @@
                 </span>
                 <span
                   [class]="
-                    'rounded px-2 py-0.5 font-mono text-xs font-semibold ' +
+                    'rounded px-2 py-0.5 font-mono text-[11px] font-semibold ' +
                     (point.isDynamic
                       ? 'bg-ng-info/20 text-ng-info'
-                      : 'bg-ng-surface text-ng-text')
+                      : 'bg-ng-surface text-ng-text-subtle')
                   "
                 >
-                  {{ point.isDynamic ? 'Dinâmico' : 'Estático' }}
+                  {{ point.isDynamic ? 'Dinâmico (rf & 2)' : 'Estático (só rf & 1)' }}
                 </span>
               </div>
-              <div class="font-mono text-sm font-semibold text-ng-text">{{ point.label }}</div>
-              <p class="text-sm text-ng-text">{{ point.detail }}</p>
+              <div class="font-mono text-xs font-semibold text-ng-text">{{ point.label }}</div>
+              <p class="text-xs text-ng-text-muted">{{ point.detail }}</p>
             </div>
           }
         </div>
@@ -268,9 +344,9 @@
           class="space-y-1 rounded-xl border border-ng-info/35 bg-ng-bg px-3.5 py-2.5"
         >
           <div class="font-mono text-xs font-bold text-ng-info">
-            Função do Ivy: <code class="text-sm text-ng-text">{{ layerIvyFunctions.template.fn }}</code>
+            Função do Ivy: <code class="text-sm text-ng-text">{{ layerCopy().template.ivyFunction }}</code>
           </div>
-          <p class="text-sm leading-relaxed text-ng-text">{{ layerIvyFunctions.template.note }}</p>
+          <p class="text-sm leading-relaxed text-ng-text">{{ layerCopy().template.ivyFunctionNote }}</p>
         </div>
       </article>
     </div>
@@ -282,7 +358,7 @@
       [class]="arrowClass(1) + ' gap-2 py-1'"
       aria-hidden="true"
     >
-      <span class="font-mono text-xs font-semibold">Molde → Memória Viva</span>
+      <span class="font-mono text-xs font-semibold">Molde (TView) → Memória Viva (LView)</span>
       <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-5-5 5 5 5-5" />
       </svg>
@@ -290,21 +366,26 @@
 
     <!-- Row 2: Camada 3 -> Camada 4 -->
     <div class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[1fr_auto_1fr]">
-      <!-- Camada 3: A Memória Viva (Comparação Antes vs. Depois) -->
+      <!-- Camada 3: Memória (LView) -->
       <article
         data-testid="layer-memory"
         [attr.data-layer-state]="currentStep().layerStates.memory"
         [class]="layerCardClass('memory')"
       >
         <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="rounded border border-ng-purple/35 bg-ng-purple/15 px-2.5 py-0.5 font-mono text-xs font-bold text-ng-purple">
               Camada 3 • Memória (LView)
             </span>
-            <span class="font-mono text-xs font-medium text-ng-text">Antes vs. Depois</span>
+            <app-term-tooltip
+              data-testid="workbench-term-binding-updated"
+              [label]="glossary.bindingUpdated.label"
+              [title]="glossary.bindingUpdated.title"
+              [description]="glossary.bindingUpdated.description"
+            />
           </div>
           <h2 class="display-title text-lg font-bold text-ng-text">
-            Comparação de Valores
+            Comparação com bindingUpdated()
           </h2>
         </div>
 
@@ -314,9 +395,9 @@
               [attr.data-testid]="'memory-row-' + row.id"
               [class]="
                 'space-y-2 rounded-xl border p-3.5 ' +
-                (row.changed
+                (currentStep().memoryRevealed && row.changed
                   ? 'border-ng-success/50 bg-ng-success/10'
-                  : 'border-ng-border bg-ng-bg opacity-85')
+                  : 'border-ng-border bg-ng-bg opacity-90')
               "
             >
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -325,29 +406,40 @@
                   [attr.data-testid]="'memory-badge-' + row.id"
                   [class]="
                     'rounded border px-2 py-0.5 font-mono text-xs font-bold ' +
-                    (row.changed
+                    (currentStep().memoryRevealed && row.changed
                       ? 'border-ng-success/50 bg-ng-success/20 text-ng-success'
-                      : 'border-ng-border bg-ng-surface text-ng-text')
+                      : 'border-ng-border bg-ng-surface text-ng-text-muted')
                   "
                 >
-                  {{ row.statusBadge }}
+                  {{ currentStep().memoryRevealed ? row.statusBadge : waitingMemoryBadge }}
                 </span>
               </div>
 
               <div class="grid grid-cols-2 gap-2.5 font-mono text-sm">
                 <div class="rounded border border-ng-border bg-ng-surface px-3 py-2">
-                  <div class="text-xs text-ng-text">Valor Anterior</div>
-                  <div class="truncate font-bold text-ng-text">{{ row.prevValue }}</div>
+                  <div class="text-xs text-ng-text-subtle">Valor Anterior (LView)</div>
+                  <div class="truncate font-bold text-ng-text">
+                    {{ currentStep().memoryRevealed ? row.prevValue : '—' }}
+                  </div>
                 </div>
                 <div class="rounded border border-ng-border bg-ng-surface px-3 py-2">
-                  <div class="text-xs text-ng-text">Valor Atual</div>
-                  <div [class]="'truncate font-bold ' + (row.changed ? 'text-ng-success' : 'text-ng-text')">
-                    {{ row.nextValue }}
+                  <div class="text-xs text-ng-text-subtle">Novo Valor</div>
+                  <div
+                    [class]="
+                      'truncate font-bold ' +
+                      (currentStep().memoryRevealed && row.changed ? 'text-ng-success' : 'text-ng-text')
+                    "
+                  >
+                    {{ currentStep().memoryRevealed ? row.nextValue : '—' }}
                   </div>
                 </div>
               </div>
             </div>
           }
+
+          <p class="rounded-lg border border-dashed border-ng-border bg-ng-bg px-3 py-2 font-mono text-[11px] text-ng-text-subtle">
+            &lt;button&gt;+1&lt;/button&gt; é estático: não possui slot vars na LView e nunca entra nessa comparação.
+          </p>
         </div>
 
         <div
@@ -355,9 +447,9 @@
           class="space-y-1 rounded-xl border border-ng-purple/35 bg-ng-bg px-3.5 py-2.5"
         >
           <div class="font-mono text-xs font-bold text-ng-purple">
-            Função do Ivy: <code class="text-sm text-ng-text">{{ layerIvyFunctions.memory.fn }}</code>
+            Função do Ivy: <code class="text-sm text-ng-text">{{ layerCopy().memory.ivyFunction }}</code>
           </div>
-          <p class="text-sm leading-relaxed text-ng-text">{{ layerIvyFunctions.memory.note }}</p>
+          <p class="text-sm leading-relaxed text-ng-text">{{ layerCopy().memory.ivyFunctionNote }}</p>
         </div>
       </article>
 
@@ -373,18 +465,23 @@
         </svg>
       </div>
 
-      <!-- Camada 4: O DOM Real (O que vai para a tela) -->
+      <!-- Camada 4: DOM Real -->
       <article
         data-testid="layer-dom"
         [attr.data-layer-state]="currentStep().layerStates.dom"
         [class]="layerCardClass('dom')"
       >
         <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="rounded border border-ng-success/35 bg-ng-success/15 px-2.5 py-0.5 font-mono text-xs font-bold text-ng-success">
-              Camada 4 • DOM Real
+              Camada 4 • DOM Real (RNode)
             </span>
-            <span class="font-mono text-xs font-medium text-ng-text">O que vai para a tela</span>
+            <app-term-tooltip
+              data-testid="workbench-term-rnode"
+              [label]="glossary.rnode.label"
+              [title]="glossary.rnode.title"
+              [description]="glossary.rnode.description"
+            />
           </div>
           <h2 class="display-title text-lg font-bold text-ng-text">
             Árvore HTML Final
@@ -394,16 +491,23 @@
         <div class="space-y-2 rounded-xl border border-ng-border bg-ng-code p-4 font-mono text-sm">
           <div class="text-ng-text">&lt;section class="card"&gt;</div>
 
-          <!-- Static Title Node (Never touched) -->
+          <!-- Title Binding Node -->
           <div
-            data-testid="dom-static-title"
-            class="ml-3 rounded border border-transparent px-2.5 py-1.5 text-ng-text opacity-85"
+            data-testid="dom-title-node"
+            [class]="
+              'ml-3 flex items-center justify-between gap-2 rounded border px-2.5 py-1.5 transition-colors ' +
+              (currentStep().titleUpdatedNow
+                ? 'ivy-dom-flash border-ng-success/60 bg-ng-success/15 text-ng-success'
+                : 'border-transparent text-ng-text opacity-85')
+            "
           >
-            &lt;h3&gt;{{ profileTitle }}&lt;/h3&gt;
-            <span class="ml-1 text-xs">(intacto)</span>
+            <span>&lt;h3&gt;{{ profileTitle }}&lt;/h3&gt;</span>
+            <span class="text-xs">
+              {{ currentStep().titleUpdatedNow ? 'Criado!' : '(intacto)' }}
+            </span>
           </div>
 
-          <!-- Dynamic Clicks Node (Flashes only when updated in step 4) -->
+          <!-- Dynamic Clicks Node -->
           <div
             data-testid="dom-dynamic-clicks"
             [attr.data-updated]="currentStep().domUpdatedNow"
@@ -422,14 +526,25 @@
                 data-testid="dom-updated-badge"
                 class="rounded bg-ng-success/20 px-2 py-0.5 text-xs font-bold text-ng-success"
               >
-                Atualizado!
+                {{ mode() === 'initial' ? 'Criado!' : 'Atualizado!' }}
               </span>
             }
           </div>
 
-          <!-- Static Button Node (Never touched) -->
-          <div class="ml-3 rounded border border-transparent px-2.5 py-1.5 text-ng-text opacity-85">
-            &lt;button&gt;+1&lt;/button&gt; <span class="ml-1 text-xs">(intacto)</span>
+          <!-- Static Button Node -->
+          <div
+            data-testid="dom-static-button"
+            [class]="
+              'ml-3 flex items-center justify-between gap-2 rounded border px-2.5 py-1.5 transition-colors ' +
+              (currentStep().staticNodesCreatedNow
+                ? 'border-ng-info/45 bg-ng-info/10 text-ng-info'
+                : 'border-transparent text-ng-text opacity-85')
+            "
+          >
+            <span>&lt;button&gt;+1&lt;/button&gt;</span>
+            <span class="text-xs">
+              {{ currentStep().staticNodesCreatedNow ? 'Criado (rf &amp; 1)' : '(intacto)' }}
+            </span>
           </div>
 
           <div class="text-ng-text">&lt;/section&gt;</div>
@@ -440,11 +555,30 @@
           class="space-y-1 rounded-xl border border-ng-success/35 bg-ng-bg px-3.5 py-2.5"
         >
           <div class="font-mono text-xs font-bold text-ng-success">
-            Função do Ivy: <code class="text-sm text-ng-text">{{ layerIvyFunctions.dom.fn }}</code>
+            Função do Ivy: <code class="text-sm text-ng-text">{{ layerCopy().dom.ivyFunction }}</code>
           </div>
-          <p class="text-sm leading-relaxed text-ng-text">{{ layerIvyFunctions.dom.note }}</p>
+          <p class="text-sm leading-relaxed text-ng-text">{{ layerCopy().dom.ivyFunctionNote }}</p>
         </div>
       </article>
     </div>
+
+    <!-- Connector Row 2 -> Layer 5 -->
+    <div
+      data-testid="flow-arrow-3"
+      [attr.data-arrow-state]="currentStep().arrowStates[3]"
+      [class]="arrowClass(3) + ' gap-2 py-1'"
+      aria-hidden="true"
+    >
+      <span class="font-mono text-xs font-semibold">DOM Real → Browser Paint &amp; Render Hooks</span>
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-5-5 5 5 5-5" />
+      </svg>
+    </div>
+
+    <!-- Camada 5: Browser Paint & Render Hooks -->
+    <app-ivy-browser-paint-card
+      [step]="currentStep()"
+      [cardClass]="layerCardClass('browser')"
+    />
   </div>
 </div>
