@@ -12,7 +12,7 @@ export const RENDERING_ROUTES: AppRoute[] = [
       import('./pages/rendering-summary/rendering-summary').then((m) => m.RenderingSummary),
     title: 'Renderização & DOM • Resumo',
     data: {
-      docsUrl: 'https://angular.dev/guide/templates',
+      docsUrl: 'https://blog.angular.dev/ivys-internal-data-structures-f410509c7480',
     },
   },
   {

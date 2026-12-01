@@ -19,7 +19,7 @@ describe('RENDERING_ROUTES', () => {
 
     expect(summaryRoute.path).toBe('resumo');
     expect(summaryRoute.title).toBe('Renderização & DOM • Resumo');
-    expect(summaryRoute.data?.docsUrl).toBe('https://angular.dev/guide/templates');
+    expect(summaryRoute.data?.docsUrl).toBe('https://blog.angular.dev/ivys-internal-data-structures-f410509c7480');
     expect(await summaryRoute.loadComponent?.()).toBe(RenderingSummary);
 
     expect(ivyCycleRoute.path).toBe('ciclo-ivy');
