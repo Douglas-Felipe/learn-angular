@@ -1,6 +1,20 @@
 import { RenderingTermEntry, RenderingTermId } from '../interfaces/rendering.interface';
 
 export const RENDERING_GLOSSARY: Readonly<Record<RenderingTermId, RenderingTermEntry>> = {
+  aot: {
+    id: 'aot',
+    label: 'AOT',
+    title: 'AOT (Ahead-of-Time Compilation)',
+    description:
+      'Compilação feita durante o build antes do código ir ao navegador. Transforma decorators (@Component) e templates HTML em instruções JavaScript Ivy (ɵɵ*), reduzindo trabalho em runtime e habilitando Tree Shaking.',
+  },
+  cmpDef: {
+    id: 'cmpDef',
+    label: 'ɵcmp',
+    title: 'ɵcmp (ComponentDef Estática do Ivy)',
+    description:
+      'Propriedade estática anexada à classe do componente pelo compilador AOT via ɵɵdefineComponent(). Guarda seletores, inputs, contagem de decls/vars, a função de template (rf & 1 / rf & 2) e a referência para o TView criado no firstCreatePass.',
+  },
   tview: {
     id: 'tview',
     label: 'TView',

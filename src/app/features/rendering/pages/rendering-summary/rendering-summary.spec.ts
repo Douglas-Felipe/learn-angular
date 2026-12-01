@@ -67,6 +67,36 @@ describe('RenderingSummary', () => {
 
     const activationCard = compiled.querySelector('[data-testid="ivy-activation-cycle-card"]');
     expect(activationCard).toBeTruthy();
+
+    const codeExample = activationCard?.querySelector(
+      'app-code-debugger-shell[data-testid="ivy-activation-code-example"]'
+    );
+    expect(codeExample).toBeTruthy();
+    expect(codeExample?.textContent).toContain('profile-card.component.ts');
+    expect(codeExample?.textContent).toContain('Breakpoint: rf & 2 (Update)');
+    expect(codeExample?.textContent).toContain('ProfileCard');
+    expect(codeExample?.textContent).toContain('this.cliques.update((c) => c + 1)');
+    expect(codeExample?.textContent).toContain('afterNextRender');
+    expect(codeExample?.textContent).toContain('afterEveryRender');
+
+    expect(
+      codeExample?.querySelector('[data-phase-block="incrementar"]')?.classList.contains('border-ng-purple')
+    ).toBe(true);
+    expect(
+      codeExample?.querySelector('[data-phase-block="afterNextRender"]')?.classList.contains('border-ng-success')
+    ).toBe(true);
+    expect(
+      codeExample?.querySelector('[data-phase-block="afterEveryRender"]')?.classList.contains('border-ng-warning')
+    ).toBe(true);
+
+    const stepsGrid = activationCard?.querySelector('[data-testid="ivy-activation-steps-grid"]');
+    expect(stepsGrid).toBeTruthy();
+    expect(stepsGrid?.classList.contains('md:grid-cols-2')).toBe(true);
+    expect(stepsGrid?.classList.contains('lg:grid-cols-5')).toBe(false);
+    expect(
+      stepsGrid?.querySelectorAll('[data-testid^="ivy-activation-step-"]').length
+    ).toBe(5);
+
     expect(activationCard?.textContent).toContain('ReactiveLViewConsumer');
     expect(activationCard?.textContent).toContain('ɵɵadvance');
     expect(activationCard?.textContent).toContain('bindingUpdated');
@@ -89,6 +119,29 @@ describe('RenderingSummary', () => {
     expect(compiled.querySelector('[data-testid="summary-term-render-flags"]')).toBeTruthy();
     expect(compiled.querySelector('[data-testid="summary-term-after-next-render"]')).toBeTruthy();
     expect(compiled.querySelector('[data-testid="summary-term-after-every-render"]')).toBeTruthy();
+
+    const aotTerm = compiled.querySelector(
+      '[data-testid="ivy-anatomy-mnemonic"] [data-testid="summary-term-aot"]'
+    );
+    const cmpDefTerm = compiled.querySelector(
+      '[data-testid="ivy-anatomy-mnemonic"] [data-testid="summary-term-cmp-def"]'
+    );
+    expect(aotTerm?.textContent?.trim()).toBe('AOT');
+    expect(cmpDefTerm?.textContent?.trim()).toBe('ɵcmp');
+
+    const aotTrigger = aotTerm?.querySelector('[data-testid="term-tooltip-trigger"]') as HTMLButtonElement;
+    aotTrigger.click();
+    fixture.detectChanges();
+    const aotPopover = aotTerm?.querySelector('[data-testid="term-tooltip-popover"]') as HTMLElement;
+    expect(aotPopover).toBeTruthy();
+    expect(aotPopover.textContent).toContain('Ahead-of-Time');
+
+    const cmpDefTrigger = cmpDefTerm?.querySelector('[data-testid="term-tooltip-trigger"]') as HTMLButtonElement;
+    cmpDefTrigger.click();
+    fixture.detectChanges();
+    const cmpDefPopover = cmpDefTerm?.querySelector('[data-testid="term-tooltip-popover"]') as HTMLElement;
+    expect(cmpDefPopover).toBeTruthy();
+    expect(cmpDefPopover.textContent).toContain('ɵɵdefineComponent()');
 
     const firstCreatePassTrigger = compiled.querySelector(
       '[data-testid="summary-term-first-create-pass"] [data-testid="term-tooltip-trigger"]'

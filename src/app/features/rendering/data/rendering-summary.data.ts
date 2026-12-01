@@ -2,6 +2,8 @@ import { RENDERING_PATHS } from '@routing';
 import {
   DomComparisonRow,
   DomConceptCard,
+  IvyActivationCodeExample,
+  IvyActivationExampleBlock,
   IvyActivationStep,
   IvyStructureCard,
   RenderingAccentTone,
@@ -147,11 +149,6 @@ export const IVY_STRUCTURE_CARDS: readonly IvyStructureCard[] = [
   },
 ];
 
-export const IVY_ANATOMY_MNEMONIC = {
-  title: 'Para decorar',
-  text: 'O código AOT (ɵcmp) é o projeto no papel; o TView (criado 1x no firstCreatePass) é o molde de fábrica compartilhado; a LView (+ LContainer) é a instância viva com os dados de cada componente; e a Render Tree (RNode / DOM Real) é o que vai para a tela e aciona o Paint do navegador.',
-} as const;
-
 const ACTIVATION_ACCENT_BY_STEP: Readonly<Record<string, RenderingAccentTone>> = {
   trigger: 'purple',
   template: 'info',
@@ -191,6 +188,43 @@ export const IVY_ACTIVATION_CYCLE_STEPS: readonly IvyActivationStep[] = IVY_FLOW
     accent: ACTIVATION_ACCENT_BY_STEP[stepId],
   })
 );
+
+export const IVY_ACTIVATION_EXAMPLE_COMPONENT: IvyActivationCodeExample = {
+  fileName: 'profile-card.component.ts',
+  badge: 'Exemplo de componente • Angular v22',
+  breakpointLabel: 'rf & 2 (Update)',
+  caption:
+    'Ao clicar em "+1", apenas o Signal cliques() muda — acompanhe nos 5 passos abaixo o que o Ivy executa até o Browser Paint:',
+};
+
+export const IVY_ACTIVATION_EXAMPLE_BLOCKS: readonly IvyActivationExampleBlock[] = [
+  {
+    id: 'incrementar',
+    signature: 'incrementar()',
+    descriptionComment: '// Passo 1 (Gatilho): clique atualiza o Signal cliques() e notifica a LView',
+    exampleLine: 'this.cliques.update((c) => c + 1);',
+    accent: 'purple',
+    debugLine: 'Slot 4 (cliques) marcado como alterado | Slot 2 (titulo) permanece igual',
+  },
+  {
+    id: 'afterNextRender',
+    signature: 'afterNextRender(() =>',
+    descriptionComment: '// Registrado no constructor() • roda 1x após a 1ª pintura no browser',
+    exampleLine: "console.log('1x após a montagem inicial');",
+    closingBrace: '});',
+    accent: 'success',
+    debugLine: 'Montagem inicial (rf & 1 + rf & 2): executa 1x | Cliques seguintes: ignorado',
+  },
+  {
+    id: 'afterEveryRender',
+    signature: 'afterEveryRender(() =>',
+    descriptionComment: '// Registrado no constructor() • roda após todo ciclo de renderização e Paint',
+    exampleLine: "console.log('após todo ciclo de renderização');",
+    closingBrace: '});',
+    accent: 'warning',
+    debugLine: 'Passo 5 (Browser): executa após Style → Layout → Paint em cada clique',
+  },
+];
 
 export const SUMMARY_TO_LAB_CTA: RenderingLabCta = {
   badge: 'Laboratório Interativo • 5 Camadas',

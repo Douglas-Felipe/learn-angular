@@ -60,6 +60,8 @@ export interface DisplayedTreeShakeMetrics {
 }
 
 export type RenderingTermId =
+  | 'aot'
+  | 'cmpDef'
   | 'tview'
   | 'lview'
   | 'lcontainer'
@@ -131,6 +133,23 @@ export interface IvyActivationStep {
   readonly ivyFn: string;
   readonly description: string;
   readonly accent: RenderingAccentTone;
+}
+
+export interface IvyActivationCodeExample {
+  readonly fileName: string;
+  readonly badge: string;
+  readonly breakpointLabel: string;
+  readonly caption: string;
+}
+
+export interface IvyActivationExampleBlock {
+  readonly id: 'incrementar' | 'afterNextRender' | 'afterEveryRender';
+  readonly signature: string;
+  readonly descriptionComment: string;
+  readonly exampleLine: string;
+  readonly closingBrace?: string;
+  readonly accent: RenderingAccentTone;
+  readonly debugLine: string;
 }
 
 export interface TemplateMoldPoint {

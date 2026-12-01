@@ -19,6 +19,27 @@ export const ACCENT_STEP_CLASSES: Readonly<Record<RenderingAccentTone, string>> 
   success: 'border-ng-success/40 bg-ng-success/10 text-ng-success',
 };
 
+export const ACCENT_DEBUGGER_BLOCK_CLASSES: Readonly<
+  Record<RenderingAccentTone, { readonly activeClasses: string; readonly activeTextClass: string }>
+> = {
+  info: {
+    activeClasses: 'border-ng-info bg-ng-info/10 opacity-100',
+    activeTextClass: 'text-ng-info',
+  },
+  purple: {
+    activeClasses: 'border-ng-purple bg-ng-purple/10 opacity-100',
+    activeTextClass: 'text-ng-purple',
+  },
+  warning: {
+    activeClasses: 'border-ng-warning bg-ng-warning/10 opacity-100',
+    activeTextClass: 'text-ng-warning',
+  },
+  success: {
+    activeClasses: 'border-ng-success bg-ng-success/10 opacity-100',
+    activeTextClass: 'text-ng-success',
+  },
+};
+
 export const TREE_CATEGORY_CLASSES: Readonly<
   Record<TreeShakeNodeCategory, { readonly label: string; readonly badgeClass: string }>
 > = {
