@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { CHANGE_DETECTION_PATHS } from '@routing';
+import { CHANGE_DETECTION_PATHS, RENDERING_PATHS } from '@routing';
 import { NavItem } from './interfaces/nav-item.interface';
 
 @Component({
@@ -13,6 +13,7 @@ export class Sidebar {
   protected readonly isCollapsed = signal(false);
   protected readonly expandedGroups = signal<Record<string, boolean>>({
     [CHANGE_DETECTION_PATHS.root]: true,
+    [RENDERING_PATHS.root]: true,
   });
 
   protected readonly navItems = signal<NavItem[]>([
@@ -38,7 +39,7 @@ export class Sidebar {
       description: 'Zone.js vs Zoneless',
       children: [
         {
-          label: 'Resumo & Analogias',
+          label: 'Resumo',
           route: CHANGE_DETECTION_PATHS.summary,
           badge: 'Guia',
         },
@@ -51,6 +52,25 @@ export class Sidebar {
           label: 'Zoneless + Signals',
           route: CHANGE_DETECTION_PATHS.zoneless,
           badge: 'v22',
+        },
+      ],
+    },
+    {
+      label: 'Renderização & DOM',
+      route: RENDERING_PATHS.root,
+      icon: 'rendering',
+      exact: false,
+      description: 'Ivy, DOM & Paint',
+      children: [
+        {
+          label: 'Resumo',
+          route: RENDERING_PATHS.summary,
+          badge: 'Guia',
+        },
+        {
+          label: 'Ciclo do Ivy & Browser',
+          route: RENDERING_PATHS.ivyCycle,
+          badge: 'Lab',
         },
       ],
     },

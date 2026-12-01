@@ -1,5 +1,6 @@
 import { Component, computed, effect, input, linkedSignal, untracked } from '@angular/core';
 import { createStepPlayback } from '../../../../shared/utils/step-playback.util';
+import { getStepPillClass } from '../../../../shared/utils/stepper-classes.util';
 import {
   DEFAULT_TARGET_NODE,
   INITIAL_NODE_VALUE,
@@ -90,14 +91,7 @@ export class CdWorkbench {
   }
 
   protected stepPillClass(index: number): string {
-    const current = this.stepIndex();
-    const stateClasses =
-      index === current
-        ? 'border-ng-purple bg-ng-purple/15 text-ng-text'
-        : index < current
-          ? 'border-ng-success/40 bg-ng-success/10 text-ng-text-muted hover:border-ng-purple/50'
-          : 'border-ng-border bg-ng-bg text-ng-text-subtle hover:border-ng-purple/50 hover:text-ng-text';
-    return `ui-btn ui-pill rounded-lg border px-2.5 py-2 text-left font-mono text-xs font-semibold ${stateClasses}`;
+    return getStepPillClass(index, this.stepIndex(), 'px-2.5 py-2');
   }
 
   protected selectScenario(nextScenario: ChangeDetectionScenarioId): void {

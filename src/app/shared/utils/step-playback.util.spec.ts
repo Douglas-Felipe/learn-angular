@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { createStepPlayback, StepPlayback } from './step-playback.util';
 
-@Component({ template: '' })
+@Component({ selector: 'app-test-playback-host', template: '' })
 class TestPlaybackHost {
   readonly totalSteps = signal(4);
   readonly playback: StepPlayback = createStepPlayback(this.totalSteps, 1000);

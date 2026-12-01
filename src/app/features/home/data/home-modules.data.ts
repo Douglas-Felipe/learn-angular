@@ -2,13 +2,6 @@ import { UpcomingModuleCard } from '../interfaces/home.interface';
 
 export const UPCOMING_HOME_MODULES: readonly UpcomingModuleCard[] = [
   {
-    id: 'browser',
-    badge: '03 • Browser',
-    title: 'Renderização & DOM',
-    description:
-      'Visualize em qual momento a View é montada e quando os callbacks pós-pintura disparam no navegador.',
-  },
-  {
     id: 'di',
     badge: '04 • DI',
     title: 'Injeção de Dependências',

@@ -1,0 +1,35 @@
+<span
+  class="relative inline-flex items-center align-baseline"
+  (mouseenter)="openHover()"
+  (mouseleave)="closeHover()"
+>
+  <button
+    type="button"
+    data-testid="term-tooltip-trigger"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-describedby]="isOpen() ? tooltipId : null"
+    (click)="togglePin()"
+    (focus)="openFocus()"
+    (blur)="closeFocus()"
+    (keydown.escape)="closeAll()"
+    class="inline cursor-pointer font-mono font-semibold text-ng-text underline decoration-ng-purple/75 underline-offset-4 transition-colors hover:text-ng-purple hover:decoration-ng-purple focus:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ng-purple"
+  >
+    {{ label() }}
+  </button>
+
+  @if (isOpen()) {
+    <div
+      [id]="tooltipId"
+      role="tooltip"
+      data-testid="term-tooltip-popover"
+      class="absolute bottom-full left-1/2 z-30 mb-2 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-ng-purple/45 bg-ng-surface p-3 text-left shadow-xl sm:left-0 sm:translate-x-0"
+    >
+      <p class="font-mono text-[11px] font-bold text-ng-text">
+        {{ title() }}
+      </p>
+      <p class="mt-1 text-xs leading-relaxed text-ng-text-muted">
+        {{ description() }}
+      </p>
+    </div>
+  }
+</span>

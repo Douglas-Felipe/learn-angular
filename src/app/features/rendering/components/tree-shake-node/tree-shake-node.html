@@ -1,0 +1,65 @@
+@let currentNode = node();
+<button
+  type="button"
+  [attr.data-testid]="'tree-node-' + currentNode.id"
+  [attr.data-shaken]="currentNode.isShaken"
+  [attr.data-used]="currentNode.isUsed"
+  [attr.aria-hidden]="currentNode.isShaken ? 'true' : null"
+  [attr.tabindex]="currentNode.isShaken ? -1 : null"
+  [disabled]="isRoot()"
+  [style.animation-delay.ms]="currentNode.isShaken ? delayMs() : 0"
+  (click)="toggleUsage.emit(currentNode.id)"
+  [class]="
+    'ui-btn flex w-full flex-col justify-between space-y-2 rounded-xl border p-3.5 text-left transition-colors ' +
+    cardClass()
+  "
+>
+  <div class="space-y-1.5">
+    <div class="flex flex-wrap items-center justify-between gap-1.5">
+      <span
+        [class]="
+          'rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ' +
+          categoryMeta().badgeClass
+        "
+      >
+        {{ categoryMeta().label }}
+      </span>
+
+      <span class="font-mono text-[10px] font-bold text-ng-text-subtle">
+        @if (currentNode.isShaken) {
+          CAINDO...
+        } @else if (currentNode.isUsed) {
+          {{ roleLabel() }} • EM USO
+        } @else {
+          FOLHA SEM USO
+        }
+      </span>
+    </div>
+
+    <div class="font-mono text-xs font-bold text-ng-text">
+      {{ currentNode.name }}
+    </div>
+
+    <div class="font-mono text-[11px] text-ng-text-subtle">
+      {{ currentNode.selector }}
+    </div>
+
+    <p class="text-[11px] leading-relaxed text-ng-text-muted">
+      {{ currentNode.summary }}
+    </p>
+  </div>
+
+  <div class="space-y-1.5 border-t border-ng-border/60 pt-2">
+    <div class="flex flex-wrap gap-1">
+      @for (instr of currentNode.instructions; track instr) {
+        <code class="rounded border border-ng-border bg-ng-surface px-1.5 py-0.5 font-mono text-[10px] text-ng-text-muted">
+          {{ instr }}
+        </code>
+      }
+    </div>
+    <div class="flex items-center justify-between font-mono text-[11px] text-ng-text-subtle">
+      <span>{{ currentNode.bundleKb }} KB</span>
+      <span>{{ currentNode.memoryMb }} MB</span>
+    </div>
+  </div>
+</button>

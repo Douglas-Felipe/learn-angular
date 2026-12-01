@@ -4,6 +4,9 @@ import { DebuggerCodeBlockView } from './code-debugger-shell.interface';
 @Component({
   selector: 'app-code-debugger-shell',
   templateUrl: './code-debugger-shell.html',
+  host: {
+    class: 'block',
+  },
 })
 export class CodeDebuggerShell {
   readonly ariaLabel = input.required<string>();

@@ -24,4 +24,9 @@ export const routes: AppRoute[] = [
         (m) => m.CHANGE_DETECTION_ROUTES
       ),
   },
+  {
+    path: 'rendering',
+    loadChildren: () =>
+      import('./features/rendering/rendering.routes').then((m) => m.RENDERING_ROUTES),
+  },
 ];

@@ -14,7 +14,10 @@ export interface StepPlayback {
 /**
  * Creates a signal-backed step playback controller tied to the current injection context's DestroyRef.
  */
-export function createStepPlayback(totalSteps: Signal<number>, intervalMs: number): StepPlayback {
+export function createStepPlayback(
+  totalSteps: Signal<number>,
+  intervalMs: number
+): StepPlayback {
   const destroyRef = inject(DestroyRef);
   const stepIndexSignal = signal(0);
   const isPlayingSignal = signal(false);

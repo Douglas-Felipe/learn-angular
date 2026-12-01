@@ -1,0 +1,92 @@
+@let current = step();
+<article
+  data-testid="layer-browser"
+  [attr.data-layer-state]="current.layerStates.browser"
+  [class]="cardClass()"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="space-y-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded border border-ng-warning/35 bg-ng-warning/15 px-2.5 py-0.5 font-mono text-xs font-bold text-ng-warning">
+          Camada 5 • Browser Paint &amp; Render Hooks
+        </span>
+        <span class="font-mono text-xs font-medium text-ng-text">Pós-DOM Commit</span>
+      </div>
+      <h2 class="display-title text-lg font-bold text-ng-text">
+        Pipeline de Pintura do Navegador &amp; Callbacks Pós-Renderização
+      </h2>
+    </div>
+
+    <span
+      data-testid="browser-paint-status"
+      [class]="
+        'rounded border px-2.5 py-1 font-mono text-xs font-bold ' +
+        (current.browserPaintActive
+          ? 'border-ng-warning/50 bg-ng-warning/20 text-ng-warning'
+          : 'border-ng-border bg-ng-bg text-ng-text-subtle')
+      "
+    >
+      {{ current.browserPaintActive ? 'Pintando frame & disparando hooks' : 'Aguardando DOM Commit' }}
+    </span>
+  </div>
+
+  <!-- Browser Rendering Pipeline -->
+  <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+    @for (stage of pipelineStages; track stage.id) {
+      <div
+        [attr.data-testid]="'browser-stage-' + stage.id"
+        [class]="
+          'rounded-xl border p-3 transition-colors ' +
+          (current.browserPaintActive
+            ? 'border-ng-warning/45 bg-ng-warning/10'
+            : 'border-ng-border bg-ng-bg opacity-80')
+        "
+      >
+        <div class="font-mono text-xs font-bold text-ng-text">{{ stage.label }}</div>
+        <p class="mt-1 text-[11px] leading-snug text-ng-text-muted">{{ stage.detail }}</p>
+      </div>
+    }
+  </div>
+
+  <!-- afterNextRender vs afterEveryRender -->
+  <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+    @for (hook of current.browserHooks; track hook.id) {
+      <div
+        [attr.data-testid]="'render-hook-' + hook.id"
+        [attr.data-executed]="current.browserPaintActive && hook.executed"
+        [class]="
+          'space-y-1.5 rounded-xl border p-3.5 transition-colors ' +
+          (current.browserPaintActive && hook.executed
+            ? 'border-ng-success/50 bg-ng-success/10'
+            : 'border-ng-border bg-ng-bg opacity-85')
+        "
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <code class="font-mono text-sm font-bold text-ng-text">{{ hook.name }}</code>
+          <span
+            [attr.data-testid]="'render-hook-badge-' + hook.id"
+            [class]="
+              'rounded border px-2 py-0.5 font-mono text-[11px] font-bold ' +
+              (current.browserPaintActive && hook.executed
+                ? 'border-ng-success/50 bg-ng-success/20 text-ng-success'
+                : 'border-ng-border bg-ng-surface text-ng-text-subtle')
+            "
+          >
+            {{ current.browserPaintActive ? hook.statusBadge : hook.frequency }}
+          </span>
+        </div>
+        <p class="text-xs leading-relaxed text-ng-text-muted">{{ hook.description }}</p>
+      </div>
+    }
+  </div>
+
+  <div
+    data-testid="layer-ivy-fn-browser"
+    class="space-y-1 rounded-xl border border-ng-warning/35 bg-ng-bg px-3.5 py-2.5"
+  >
+    <div class="font-mono text-xs font-bold text-ng-warning">
+      Função / Hooks: <code class="text-sm text-ng-text">{{ layerCopy().ivyFunction }}</code>
+    </div>
+    <p class="text-sm leading-relaxed text-ng-text">{{ layerCopy().ivyFunctionNote }}</p>
+  </div>
+</article>

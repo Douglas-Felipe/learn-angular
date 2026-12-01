@@ -23,7 +23,7 @@ describe('Home', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render the hero gradient title, active Hooks and State cards, and inactive Browser card', () => {
+  it('should render the hero gradient title and active Hooks, State, and Browser cards', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Angular');
     expect(compiled.textContent).toContain('por debaixo dos panos');
@@ -35,17 +35,17 @@ describe('Home', () => {
 
     expect(hooksCard?.getAttribute('href')).toBe('/life-cycle');
     expect(stateCard?.getAttribute('href')).toBe('/change-detection');
-    expect(browserCard?.getAttribute('aria-disabled')).toBe('true');
+    expect(browserCard?.getAttribute('href')).toBe('/rendering');
   });
 
-  it('should render 15 module cards in total with all 13 upcoming cards disabled in order', () => {
+  it('should render 15 module cards in total with 3 active cards and 12 upcoming cards disabled in order', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const activeCards = compiled.querySelectorAll('a.ui-item-card');
     const upcomingCards = Array.from(compiled.querySelectorAll('article.ui-item-card'));
 
-    expect(UPCOMING_HOME_MODULES.length).toBe(13);
-    expect(activeCards.length).toBe(2);
-    expect(upcomingCards.length).toBe(13);
+    expect(UPCOMING_HOME_MODULES.length).toBe(12);
+    expect(activeCards.length).toBe(3);
+    expect(upcomingCards.length).toBe(12);
     expect(compiled.querySelectorAll('.ui-item-card').length).toBe(15);
     expect(upcomingCards.map((card) => card.getAttribute('data-testid'))).toEqual(
       UPCOMING_HOME_MODULES.map((module) => `card-${module.id}`)
