@@ -2,13 +2,6 @@ import { UpcomingModuleCard } from '../interfaces/home.interface';
 
 export const UPCOMING_HOME_MODULES: readonly UpcomingModuleCard[] = [
   {
-    id: 'di',
-    badge: '04 • DI',
-    title: 'Injeção de Dependências',
-    description:
-      'Acompanhe a busca na árvore de injetores (ElementInjector → EnvironmentInjector) até a instância ou o NullInjectorError.',
-  },
-  {
     id: 'signals',
     badge: '05 • Signals',
     title: 'Grafo de Reatividade',

@@ -37,6 +37,14 @@ describe('Sidebar', () => {
               { path: 'ciclo-ivy', component: DummyRouteComponent },
             ],
           },
+          {
+            path: 'dependency-injection',
+            children: [
+              { path: '', redirectTo: 'resumo', pathMatch: 'full' },
+              { path: 'resumo', component: DummyRouteComponent },
+              { path: 'arvore-di', component: DummyRouteComponent },
+            ],
+          },
         ]),
       ],
     }).compileComponents();
@@ -59,7 +67,7 @@ describe('Sidebar', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     const links = Array.from(compiled.querySelectorAll('nav a'));
-    expect(links).toHaveLength(7);
+    expect(links).toHaveLength(9);
     expect(links[0].getAttribute('href')).toBe('/');
     expect(links[1].getAttribute('href')).toBe('/life-cycle');
     expect(links[2].getAttribute('href')).toBe('/change-detection/resumo');
@@ -67,6 +75,8 @@ describe('Sidebar', () => {
     expect(links[4].getAttribute('href')).toBe('/change-detection/zoneless');
     expect(links[5].getAttribute('href')).toBe('/rendering/resumo');
     expect(links[6].getAttribute('href')).toBe('/rendering/ciclo-ivy');
+    expect(links[7].getAttribute('href')).toBe('/dependency-injection/resumo');
+    expect(links[8].getAttribute('href')).toBe('/dependency-injection/arvore-di');
 
     expect(compiled.textContent).toContain('Home');
     expect(compiled.textContent).toContain('Visão geral do projeto');
@@ -76,6 +86,8 @@ describe('Sidebar', () => {
     expect(compiled.textContent).toContain('Zone.js vs Zoneless');
     expect(compiled.textContent).toContain('Renderização & DOM');
     expect(compiled.textContent).toContain('Ivy, DOM & Paint');
+    expect(compiled.textContent).toContain('Injeção de Dependências');
+    expect(compiled.textContent).toContain('@Service, Providers & Árvore DI');
     expect(compiled.textContent).toContain('Resumo');
     expect(links[2].textContent).toContain('Guia');
     expect(compiled.textContent).toContain('Zone.js (Clássico)');
@@ -85,14 +97,20 @@ describe('Sidebar', () => {
     expect(links[5].textContent).toContain('Guia');
     expect(links[6].textContent).toContain('Ciclo do Ivy & Browser');
     expect(links[6].textContent).toContain('Lab');
+    expect(links[7].textContent).toContain('Guia');
+    expect(links[8].textContent).toContain('Árvore de DI & Modificadores');
+    expect(links[8].textContent).toContain('Lab');
 
-    // Home, Lifecycle, Change Detection and Rendering groups each render their SVG icon
+    // Home, Lifecycle, Change Detection, Rendering and DI groups each render their SVG icon
     expect(links[0].querySelector('svg')).toBeTruthy();
     expect(links[1].querySelector('svg')).toBeTruthy();
     expect(
       compiled.querySelector('[data-testid="nav-group-change-detection"] svg')
     ).toBeTruthy();
     expect(compiled.querySelector('[data-testid="nav-group-rendering"] svg')).toBeTruthy();
+    expect(
+      compiled.querySelector('[data-testid="nav-group-dependency-injection"] svg')
+    ).toBeTruthy();
 
     // Home has exact: true so it is inactive on /life-cycle/sub; Lifecycle has exact: false so it stays active
     expect(links[0].classList.contains('ng-active-glow')).toBe(false);
@@ -118,9 +136,19 @@ describe('Sidebar', () => {
     expect(links[4].classList.contains('ng-active-glow')).toBe(false);
     expect(links[5].classList.contains('ng-active-glow')).toBe(false);
     expect(links[6].classList.contains('ng-active-glow')).toBe(true);
+
+    // Navigating to /dependency-injection/arvore-di highlights the DI Tree child link
+    await router.navigateByUrl('/dependency-injection/arvore-di');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(links[6].classList.contains('ng-active-glow')).toBe(false);
+    expect(links[7].classList.contains('ng-active-glow')).toBe(false);
+    expect(links[8].classList.contains('ng-active-glow')).toBe(true);
   });
 
-  it('should toggle Change Detection and Rendering group children when clicking the group buttons', () => {
+  it('should toggle Change Detection, Rendering and DI group children when clicking the group buttons', () => {
     const fixture = TestBed.createComponent(Sidebar);
     fixture.detectChanges();
 
@@ -131,30 +159,42 @@ describe('Sidebar', () => {
     const renderingGroupBtn = compiled.querySelector(
       '[data-testid="nav-group-rendering"]'
     ) as HTMLButtonElement;
+    const diGroupBtn = compiled.querySelector(
+      '[data-testid="nav-group-dependency-injection"]'
+    ) as HTMLButtonElement;
 
     expect(cdGroupBtn.getAttribute('aria-expanded')).toBe('true');
     expect(renderingGroupBtn.getAttribute('aria-expanded')).toBe('true');
-    expect(compiled.querySelectorAll('nav a')).toHaveLength(7);
+    expect(diGroupBtn.getAttribute('aria-expanded')).toBe('true');
+    expect(compiled.querySelectorAll('nav a')).toHaveLength(9);
 
     cdGroupBtn.click();
     fixture.detectChanges();
 
     expect(cdGroupBtn.getAttribute('aria-expanded')).toBe('false');
-    expect(compiled.querySelectorAll('nav a')).toHaveLength(4);
+    expect(compiled.querySelectorAll('nav a')).toHaveLength(6);
 
     renderingGroupBtn.click();
     fixture.detectChanges();
 
     expect(renderingGroupBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(compiled.querySelectorAll('nav a')).toHaveLength(4);
+
+    diGroupBtn.click();
+    fixture.detectChanges();
+
+    expect(diGroupBtn.getAttribute('aria-expanded')).toBe('false');
     expect(compiled.querySelectorAll('nav a')).toHaveLength(2);
 
     cdGroupBtn.click();
     renderingGroupBtn.click();
+    diGroupBtn.click();
     fixture.detectChanges();
 
     expect(cdGroupBtn.getAttribute('aria-expanded')).toBe('true');
     expect(renderingGroupBtn.getAttribute('aria-expanded')).toBe('true');
-    expect(compiled.querySelectorAll('nav a')).toHaveLength(7);
+    expect(diGroupBtn.getAttribute('aria-expanded')).toBe('true');
+    expect(compiled.querySelectorAll('nav a')).toHaveLength(9);
   });
 
   it('should collapse and expand the sidebar keeping active highlight on child routes', async () => {
@@ -183,12 +223,25 @@ describe('Sidebar', () => {
     expect(toggleBtn.getAttribute('aria-expanded')).toBe('false');
     expect(compiled.textContent).not.toContain('Learn Angular');
 
-    // Collapsed mode exposes top-level Change Detection and Rendering links with exact: false
+    // Collapsed mode exposes top-level Change Detection, Rendering and DI links with exact: false
     const collapsedLinks = Array.from(compiled.querySelectorAll('nav a'));
-    expect(collapsedLinks).toHaveLength(4);
+    expect(collapsedLinks).toHaveLength(5);
     expect(collapsedLinks[2].getAttribute('href')).toBe('/change-detection');
     expect(collapsedLinks[2].classList.contains('ng-active-glow')).toBe(true);
     expect(collapsedLinks[3].getAttribute('href')).toBe('/rendering');
+    expect(collapsedLinks[4].getAttribute('href')).toBe('/dependency-injection');
+
+    await router.navigateByUrl('/rendering/ciclo-ivy');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(collapsedLinks[3].classList.contains('ng-active-glow')).toBe(true);
+
+    await router.navigateByUrl('/dependency-injection/arvore-di');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(collapsedLinks[4].classList.contains('ng-active-glow')).toBe(true);
 
     toggleBtn.click();
     fixture.detectChanges();

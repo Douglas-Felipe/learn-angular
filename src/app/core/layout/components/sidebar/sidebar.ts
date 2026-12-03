@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { CHANGE_DETECTION_PATHS, RENDERING_PATHS } from '@routing';
+import { CHANGE_DETECTION_PATHS, DEPENDENCY_INJECTION_PATHS, RENDERING_PATHS } from '@routing';
 import { NavItem } from './interfaces/nav-item.interface';
 
 @Component({
@@ -14,6 +14,7 @@ export class Sidebar {
   protected readonly expandedGroups = signal<Record<string, boolean>>({
     [CHANGE_DETECTION_PATHS.root]: true,
     [RENDERING_PATHS.root]: true,
+    [DEPENDENCY_INJECTION_PATHS.root]: true,
   });
 
   protected readonly navItems = signal<NavItem[]>([
@@ -70,6 +71,25 @@ export class Sidebar {
         {
           label: 'Ciclo do Ivy & Browser',
           route: RENDERING_PATHS.ivyCycle,
+          badge: 'Lab',
+        },
+      ],
+    },
+    {
+      label: 'Injeção de Dependências',
+      route: DEPENDENCY_INJECTION_PATHS.root,
+      icon: 'dependency-injection',
+      exact: false,
+      description: '@Service, Providers & Árvore DI',
+      children: [
+        {
+          label: 'Resumo',
+          route: DEPENDENCY_INJECTION_PATHS.summary,
+          badge: 'Guia',
+        },
+        {
+          label: 'Árvore de DI & Modificadores',
+          route: DEPENDENCY_INJECTION_PATHS.diTree,
           badge: 'Lab',
         },
       ],
