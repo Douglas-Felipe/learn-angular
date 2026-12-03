@@ -23,3 +23,14 @@ export const RENDERING_PATHS = {
   summary: `/rendering/${RENDERING_SLUGS.summary}`,
   ivyCycle: `/rendering/${RENDERING_SLUGS.ivyCycle}`,
 };
+
+export const DEPENDENCY_INJECTION_SLUGS = {
+  summary: 'resumo',
+  diTree: 'arvore-di',
+};
+
+export const DEPENDENCY_INJECTION_PATHS = {
+  root: '/dependency-injection',
+  summary: `/dependency-injection/${DEPENDENCY_INJECTION_SLUGS.summary}`,
+  diTree: `/dependency-injection/${DEPENDENCY_INJECTION_SLUGS.diTree}`,
+};

@@ -1,0 +1,26 @@
+@let meta = stateClasses[state()];
+<article
+  [attr.data-di-node]="nodeId()"
+  [attr.data-node-state]="state()"
+  [class]="baseClass + meta.cardClasses"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span [class]="'h-2.5 w-2.5 rounded-full ' + meta.dotClass" aria-hidden="true"></span>
+      <div>
+        <div class="font-mono text-xs font-bold text-ng-text">
+          {{ label() }}
+        </div>
+        <div class="text-[11px] text-ng-text-subtle">
+          {{ subtitle() }}
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <ng-content select="[nodeProviderControl]" />
+      <span [class]="'rounded border px-2 py-0.5 font-mono text-[11px] font-bold ' + meta.badgeClasses">
+        {{ meta.badgeLabel }}
+      </span>
+    </div>
+  </div>
+</article>

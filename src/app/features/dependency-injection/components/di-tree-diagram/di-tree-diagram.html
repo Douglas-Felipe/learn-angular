@@ -1,0 +1,177 @@
+<section
+  aria-label="Árvore hierárquica de injetores do Angular"
+  data-testid="di-tree-diagram"
+  class="ng-card ui-card-stage space-y-4 p-5"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="display-title text-base font-bold text-ng-text">
+      Árvore de Injetores (Subida da Busca ↑)
+    </h2>
+    <span class="font-mono text-[11px] text-ng-text-subtle">
+      ElementInjector → EnvironmentInjector
+    </span>
+  </div>
+
+  <!-- EnvironmentInjector Hierarchy -->
+  <div class="space-y-2 rounded-xl border border-ng-info/30 bg-ng-info/5 p-3.5">
+    <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-ng-info">
+      EnvironmentInjector (Aplicação)
+    </div>
+
+    <app-di-tree-node-card
+      nodeId="null-injector"
+      [label]="treeNodes['null-injector'].label"
+      [subtitle]="treeNodes['null-injector'].providerScopeLabel"
+      [state]="step().nodeStates['null-injector']"
+    />
+
+    <!-- Edge: root-env -> null-injector -->
+    <div
+      data-di-edge="root-env-to-null"
+      [attr.data-edge-state]="step().edgeStates['root-env-to-null']"
+      [class]="'flex items-center justify-center gap-1.5 py-0.5 font-mono text-[11px] ' + edgeStateClasses[step().edgeStates['root-env-to-null']]"
+    >
+      <span aria-hidden="true">↑</span>
+      <span>se não achar no Root</span>
+    </div>
+
+    <app-di-tree-node-card
+      nodeId="root-env"
+      [label]="treeNodes['root-env'].label"
+      [subtitle]="treeNodes['root-env'].providerScopeLabel"
+      [state]="step().nodeStates['root-env']"
+    >
+      <button
+        nodeProviderControl
+        type="button"
+        data-testid="tree-provider-rootAppConfig"
+        [disabled]="isAutoProvided()"
+        [attr.aria-pressed]="isRootActive()"
+        [attr.aria-label]="
+          isAutoProvided()
+            ? 'Provider no Root gerenciado por autoProvided'
+            : 'Alternar provider no Root EnvironmentInjector'
+        "
+        [title]="
+          isAutoProvided()
+            ? 'autoProvided: true já registra LoggerService no Root EnvironmentInjector'
+            : ''
+        "
+        (click)="toggleProvider.emit('rootAppConfig')"
+        [class]="providerPillClass(isRootActive(), isAutoProvided())"
+      >
+        {{ isAutoProvided() ? 'autoProvided' : providers().rootAppConfig ? 'Provider: ON' : 'Provider: OFF' }}
+      </button>
+    </app-di-tree-node-card>
+  </div>
+
+  <!-- Edge: app-root -> root-env -->
+  <div
+    data-di-edge="app-root-to-root-env"
+    [attr.data-edge-state]="step().edgeStates['app-root-to-root-env']"
+    [class]="'flex items-center justify-center gap-1.5 font-mono text-[11px] ' + edgeStateClasses[step().edgeStates['app-root-to-root-env']]"
+  >
+    <span aria-hidden="true">↑</span>
+    <span>sai do ElementInjector para EnvironmentInjector</span>
+  </div>
+
+  <!-- ElementInjector Hierarchy -->
+  <div class="space-y-2 rounded-xl border border-ng-purple/30 bg-ng-purple/5 p-3.5">
+    <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-ng-purple">
+      ElementInjector / NodeInjector (Árvore de Componentes)
+    </div>
+
+    <app-di-tree-node-card
+      nodeId="app-root"
+      [label]="treeNodes['app-root'].label"
+      [subtitle]="treeNodes['app-root'].subtitle"
+      [state]="step().nodeStates['app-root']"
+    >
+      <button
+        nodeProviderControl
+        type="button"
+        data-testid="tree-provider-appRoot"
+        [attr.aria-pressed]="providers().appRoot"
+        aria-label="Alternar provider em AppRootComponent"
+        (click)="toggleProvider.emit('appRoot')"
+        [class]="providerPillClass(providers().appRoot)"
+      >
+        {{ providers().appRoot ? 'Provider: ON' : '+ Provider' }}
+      </button>
+    </app-di-tree-node-card>
+
+    <!-- Edge: parent -> app-root (with optional host barrier) -->
+    <div
+      data-di-edge="parent-to-app-root"
+      [attr.data-edge-state]="step().edgeStates['parent-to-app-root']"
+      [class]="'flex flex-wrap items-center justify-center gap-2 py-0.5 font-mono text-[11px] ' + edgeStateClasses[step().edgeStates['parent-to-app-root']]"
+    >
+      <span aria-hidden="true">↑</span>
+      <span>sobe para AppRoot</span>
+      @if (step().barrierAfterNode === 'parent') {
+        <span
+          data-testid="di-barrier-parent"
+          class="rounded border border-ng-warning/60 bg-ng-warning/20 px-2 py-0.5 font-bold text-ng-warning"
+        >
+          {{ step().barrierLabel }}
+        </span>
+      }
+    </div>
+
+    <app-di-tree-node-card
+      nodeId="parent"
+      [label]="treeNodes.parent.label"
+      [subtitle]="treeNodes.parent.subtitle"
+      [state]="step().nodeStates.parent"
+    >
+      <button
+        nodeProviderControl
+        type="button"
+        data-testid="tree-provider-parent"
+        [attr.aria-pressed]="providers().parent !== 'none'"
+        aria-label="Alternar provider em ParentComponent entre OFF, providers e viewProviders"
+        (click)="cycleParentProvider.emit()"
+        [class]="parentPillClass(providers().parent)"
+      >
+        {{ parentPillLabel(providers().parent) }}
+      </button>
+    </app-di-tree-node-card>
+
+    <!-- Edge: child -> parent (with optional self barrier) -->
+    <div
+      data-di-edge="child-to-parent"
+      [attr.data-edge-state]="step().edgeStates['child-to-parent']"
+      [class]="'flex flex-wrap items-center justify-center gap-2 py-0.5 font-mono text-[11px] ' + edgeStateClasses[step().edgeStates['child-to-parent']]"
+    >
+      <span aria-hidden="true">↑</span>
+      <span>sobe para Host (Parent)</span>
+      @if (step().barrierAfterNode === 'child') {
+        <span
+          data-testid="di-barrier-child"
+          class="rounded border border-ng-warning/60 bg-ng-warning/20 px-2 py-0.5 font-bold text-ng-warning"
+        >
+          {{ step().barrierLabel }}
+        </span>
+      }
+    </div>
+
+    <app-di-tree-node-card
+      nodeId="child"
+      [label]="treeNodes.child.label"
+      [subtitle]="treeNodes.child.subtitle"
+      [state]="step().nodeStates.child"
+    >
+      <button
+        nodeProviderControl
+        type="button"
+        data-testid="tree-provider-child"
+        [attr.aria-pressed]="providers().child"
+        aria-label="Alternar provider em ChildComponent"
+        (click)="toggleProvider.emit('child')"
+        [class]="providerPillClass(providers().child)"
+      >
+        {{ providers().child ? 'Provider: ON' : '+ Provider' }}
+      </button>
+    </app-di-tree-node-card>
+  </div>
+</section>
