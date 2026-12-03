@@ -66,6 +66,16 @@ describe('CodeDebuggerShell', () => {
     expect(el.textContent).toContain('Tab');
     expect(el.textContent).toContain('export class SampleComponent {');
 
+    const tsBadge = Array.from(el.querySelectorAll('span')).find(
+      (span) => span.textContent?.trim() === 'TS'
+    );
+    expect(tsBadge?.className).toContain('border-cyan-500/30');
+    expect(tsBadge?.className).toContain('bg-cyan-100');
+    expect(tsBadge?.className).toContain('text-cyan-800');
+    expect(tsBadge?.className).toContain('dark:border-cyan-400/50');
+    expect(tsBadge?.className).toContain('dark:bg-cyan-950/50');
+    expect(tsBadge?.className).toContain('dark:text-cyan-300');
+
     const firstBlock = el.querySelector('[data-phase-block="first"]') as HTMLElement;
     expect(firstBlock.className).toContain('border-ng-info');
     expect(firstBlock.textContent).toContain('// [DEBUG] active debug output');
@@ -93,5 +103,52 @@ describe('CodeDebuggerShell', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).not.toContain('// [DEBUG]');
+  });
+
+  it('should omit block braces when omitBraces is true and hide class closing brace when showClassClosingBrace is false', () => {
+    @Component({
+      imports: [CodeDebuggerShell],
+      template: `
+        <app-code-debugger-shell
+          ariaLabel="Shell Sem Chaves"
+          fileName="snippet.ts"
+          breakpointLabel="step"
+          breakpointBadgeClasses="border-ng-info text-ng-info"
+          breakpointDotClass="bg-ng-info"
+          [blocks]="blocks()"
+          [showClassClosingBrace]="false"
+        >
+          <div debuggerClassHeader>// Header</div>
+        </app-code-debugger-shell>
+      `,
+    })
+    class NoBracesHost {
+      readonly blocks = signal<readonly DebuggerCodeBlockView[]>([
+        {
+          id: 'field',
+          signature: 'private readonly svc = inject(Svc);',
+          descriptionComment: '// comment',
+          exampleLine: 'readonly val = this.svc.value;',
+          omitBraces: true,
+          isActive: true,
+          activeClasses: 'border-ng-info',
+          activeTextClass: 'text-ng-info',
+        },
+      ]);
+    }
+
+    const hostFixture = TestBed.createComponent(NoBracesHost);
+    hostFixture.detectChanges();
+
+    const hostEl = hostFixture.nativeElement as HTMLElement;
+    const block = hostEl.querySelector('[data-phase-block="field"]') as HTMLElement;
+    expect(block.textContent).toContain('private readonly svc = inject(Svc);');
+    expect(block.textContent).not.toContain('{');
+    expect(block.textContent).not.toContain('}');
+    expect(hostEl.textContent).not.toContain('}');
+
+    // Default showClassClosingBrace is true on TestShellHost
+    const defaultEl = fixture.nativeElement as HTMLElement;
+    expect(defaultEl.querySelector('section > div:last-child > div:last-child')?.textContent?.trim()).toBe('}');
   });
 });
