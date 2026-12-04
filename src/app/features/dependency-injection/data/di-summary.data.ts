@@ -52,7 +52,7 @@ export const DI_DECORATOR_CARDS: readonly DiDecoratorComparisonCard[] = [
     badge: 'Angular v22 • Recomendado',
     title: '@Service()',
     subtitle: 'Semântica explícita e auto-provided por padrão',
-    ivyInstruction: 'ɵɵdefineService({ token, autoProvided: true, factory })',
+    ivyInstruction: "ɵɵdefineService({ token, factory }) → ɵprov.providedIn = 'root'",
     defaultBehavior: 'Sem argumentos, já fica disponível no root (providedIn: "root") e é tree-shakable.',
     codeSnippet: `@Service()
 export class LoggerService {
@@ -69,6 +69,7 @@ export class CustomLoggerService { }`,
       'Use @Service({ autoProvided: false }) quando quiser restringir o serviço ao array providers de um componente ou rota.',
       'Suporta { factory: () => ... } direto no decorator, eliminando boilerplate em fábricas simples.',
       'Nome claro: diferencia serviços de dados/lógica de @Injectable() genéricos ou legados.',
+      'Proíbe injeção por parâmetros do constructor (erro de compilação SERVICE_CONSTRUCTOR_DI): dependências só via inject().',
     ],
     whenToUse: 'Use @Service() como padrão em novos serviços no Angular v22+.',
     accent: 'success',
@@ -112,7 +113,7 @@ export const DI_DECORATOR_COMPARISON_ROWS: readonly DiDecoratorComparisonRow[] =
     id: 'ivy',
     criterion: 'AOT (ɵfac / ɵprov) vs Runtime',
     serviceV22:
-      'AOT gera ɵfac e ɵprov via ɵɵdefineService(...); em runtime a instância nasce lazy no 1º inject()',
+      'AOT gera ɵfac (sem deps) e ɵprov via ɵɵdefineService(...), que só emite autoProvided quando false; em runtime a instância nasce lazy no 1º inject()',
     injectableClassic:
       'AOT gera ɵfac e ɵprov via ɵɵdefineInjectable(...); em runtime a instância nasce lazy no 1º inject()',
   },
@@ -161,7 +162,7 @@ export const DI_MODERN_PATTERN_BLOCKS: readonly DiModernPatternBlock[] = [
     exampleLine: "readonly endpoint = computed(() => `${this.apiUrl}/orders`);",
     omitBraces: true,
     accent: 'info',
-    debugLine: 'Tokens não-classe exigem provider explícito (ex.: { provide: API_URL, useValue: ... })',
+    debugLine: 'Exige provider explícito ({ provide: API_URL, useValue }) — exceto se o token declarar { factory } (providedIn: "root" por padrão)',
   },
   {
     id: 'modifiers',
@@ -181,7 +182,7 @@ export const DI_MODERN_PATTERN_BLOCKS: readonly DiModernPatternBlock[] = [
     exampleLine: 'async trackCheckout() { (await this.loadAnalytics()).track("checkout"); }',
     omitBraces: true,
     accent: 'warning',
-    debugLine: 'Retorna () => Promise<T>: o chunk JS só baixa quando trackCheckout() for chamado',
+    debugLine: 'Retorna () => Promise<T>: o chunk só baixa no 1º await (ou antes, com { prefetch: onIdle }); o serviço precisa ser auto-provided',
   },
   {
     id: 'runInContext',
@@ -258,7 +259,7 @@ export const DI_PROVIDER_SCOPE_ROWS: readonly DiProviderScopeRow[] = [
     id: 'route',
     where: 'Route.providers (ex.: rotas lazy)',
     injector: 'EnvironmentInjector da Rota',
-    lifetime: 'Compartilhado entre componentes daquela sub-árvore de rotas',
+    lifetime: 'Criado na 1ª ativação da rota; por padrão NÃO é destruído ao sair dela (opt-in: withAutoCleanupInjectors(), v22.2)',
     treeShakable: 'Carrega junto do chunk da rota',
     recommendation: 'Excelente para estado isolado de um módulo/fluxo sem poluir o root.',
   },

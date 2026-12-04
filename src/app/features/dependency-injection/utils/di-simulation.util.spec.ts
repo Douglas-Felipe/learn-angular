@@ -255,7 +255,7 @@ describe('di-simulation.util', () => {
         code: 'NG0201',
         stoppedAt: 'child',
         reason: 'self-boundary',
-        title: 'NG0201: No provider found for LoggerService!',
+        title: 'NG0201: No provider found for `LoggerService`.',
         detail:
           'Parou em ChildComponent porque self: true impediu subir para o ElementInjector do ParentComponent.',
       });
@@ -370,7 +370,7 @@ describe('di-simulation.util', () => {
         code: 'NG0201',
         stoppedAt: 'parent',
         reason: 'host-providers-hidden',
-        title: 'NG0201: No provider found for LoggerService!',
+        title: 'NG0201: No provider found for `LoggerService`.',
         detail:
           'Parou em ParentComponent porque ParentComponent declarou em providers[], mas host: true enxerga apenas viewProviders[] no componente host.',
       });
@@ -419,7 +419,7 @@ describe('di-simulation.util', () => {
       );
       const errorLast = errorSteps.at(-1)!;
       expect(errorLast.shortLabel).toBe('NG0201');
-      expect(errorLast.debugLine).toBe('NullInjector: throw NG0201 No provider for LoggerService!');
+      expect(errorLast.debugLine).toBe('NullInjector: throw NG0201 No provider found for `LoggerService`.');
       expect(errorLast.nodeStates['null-injector']).toBe('error');
       expect(errorLast.edgeStates['root-env-to-null']).toBe('error');
       expect(errorLast.outcome).toEqual({
@@ -427,9 +427,9 @@ describe('di-simulation.util', () => {
         code: 'NG0201',
         stoppedAt: 'null-injector',
         reason: 'not-provided',
-        title: 'NG0201: No provider found for LoggerService!',
+        title: 'NG0201: No provider found for `LoggerService`.',
         detail:
-          'Parou em NullInjector porque a busca subiu até o NullInjector sem encontrar nenhum provider.',
+          'Parou em NullInjector porque a busca subiu (Root → PlatformInjector) até o NullInjector sem encontrar nenhum provider.',
       });
 
       const optionalSteps = buildDiLookupSteps(

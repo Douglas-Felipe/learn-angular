@@ -16,7 +16,7 @@ export const DI_TREE_NODES: Readonly<Record<DiNodeId, DiTreeNodeMeta>> = {
   'null-injector': {
     id: 'null-injector',
     label: 'NullInjector',
-    subtitle: 'Topo final da hierarquia',
+    subtitle: 'Topo final (acima do PlatformInjector)',
     hierarchy: 'null',
     instanceTag: 'sem instância',
     providerScopeLabel: 'Sem providers (sempre lança NG0201)',
@@ -95,7 +95,7 @@ export const DI_EDGE_TRANSITION_LABELS: Readonly<Record<DiEdgeId, string>> = {
   'child-to-parent': 'ElementInjector de ChildComponent para ParentComponent',
   'parent-to-app-root': 'ElementInjector de ParentComponent para AppRootComponent',
   'app-root-to-root-env': 'ElementInjector de AppRootComponent para Root EnvironmentInjector',
-  'root-env-to-null': 'Root EnvironmentInjector para NullInjector',
+  'root-env-to-null': 'Root EnvironmentInjector para PlatformInjector e, por fim, NullInjector',
 };
 
 export const DI_DEFAULT_CONFIG: DiSimulationConfig = {
@@ -128,7 +128,7 @@ export const DI_NOT_FOUND_REASON_TEXT: Readonly<Record<DiNotFoundReason, string>
   'host-boundary': 'host: true limitou a busca até o host (ParentComponent)',
   'host-providers-hidden':
     'ParentComponent declarou em providers[], mas host: true enxerga apenas viewProviders[] no componente host',
-  'not-provided': 'a busca subiu até o NullInjector sem encontrar nenhum provider',
+  'not-provided': 'a busca subiu (Root → PlatformInjector) até o NullInjector sem encontrar nenhum provider',
 };
 
 export const DI_DECORATOR_CODE_SNIPPETS: Readonly<
@@ -148,7 +148,7 @@ export const DI_STEP_COPY = {
   consumerSignature: 'export class ChildComponent',
   consumerComment: '// Injection Context ativo na criação do componente',
   optionalNullTitle: 'Resolvido como null (optional: true)',
-  ng0201Title: 'NG0201: No provider found for LoggerService!',
+  ng0201Title: 'NG0201: No provider found for `LoggerService`.',
   skipSelfShortLabel: '0. Pula Child',
   skipSelfTitle: '0. skipSelf: true pula ChildComponent',
   skipSelfExplanation:
@@ -183,7 +183,7 @@ export const DI_STEP_COPY = {
   nullShortOptional: 'null (topo)',
   nullShortError: 'NG0201',
   nullDebugOptional: 'NullInjector atingido -> optional: true devolve null',
-  nullDebugError: 'NullInjector: throw NG0201 No provider for LoggerService!',
+  nullDebugError: 'NullInjector: throw NG0201 No provider found for `LoggerService`.',
   noProvidersActive: 'Nenhum provider ativo para LoggerService!',
   serviceClassLine: 'export class LoggerService { log(msg: string) { ... } }',
   providersSignature: 'providers / viewProviders',

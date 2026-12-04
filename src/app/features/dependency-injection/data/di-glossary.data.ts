@@ -48,14 +48,14 @@ export const DI_GLOSSARY: Readonly<Record<DiTermId, DiTermEntry>> = {
     label: 'EnvironmentInjector',
     title: 'EnvironmentInjector (App & Rotas)',
     description:
-      'Camada independente do DOM que guarda serviços root (@Service(), @Injectable({ providedIn: "root" }), ApplicationConfig.providers) e providers isolados por rota lazy.',
+      'Camada independente do DOM que guarda serviços root (@Service(), @Injectable({ providedIn: "root" }), ApplicationConfig.providers) e providers isolados por rota. Hierarquia: rota → Root → PlatformInjector → NullInjector.',
   },
   nullInjector: {
     id: 'nullInjector',
     label: 'NullInjector',
     title: 'NullInjector (Topo da Árvore)',
     description:
-      'Último degrau acima de tudo. Não possui nenhum provider e sempre lança NG0201: No provider for Token! — a menos que optional: true esteja ativo.',
+      'Último degrau, acima do PlatformInjector (que por sua vez fica acima do Root EnvironmentInjector). Não possui nenhum provider e lança NG0201 (No provider found for `Token`.) — a menos que optional: true esteja ativo, quando devolve null.',
   },
   treeShakable: {
     id: 'treeShakable',
