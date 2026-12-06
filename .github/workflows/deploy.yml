@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to Cloudflare
 
 on:
   push:
@@ -13,20 +13,19 @@ on:
       - 'vitest.stryker.config.mts'
       - 'vitest.setup.ts'
       - 'tsconfig*.json'
+      - 'wrangler.jsonc'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: 'pages'
+  group: 'cloudflare-deploy'
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Unit Tests (>=90% Coverage) & Build Pages
+    name: Unit Tests (>=90% Coverage) & Build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -44,20 +43,15 @@ jobs:
       - name: Run unit tests with coverage
         run: npm run test:coverage
 
-      - name: Configure GitHub Pages
-        id: pages
-        uses: actions/configure-pages@v5
-
       - name: Build Angular application
-        run: npm run build -- --base-href "${{ steps.pages.outputs.base_path }}/"
+        run: npm run build
 
-      - name: Copy index.html to 404.html (SPA routing fallback)
-        run: cp dist/learn-angular/browser/index.html dist/learn-angular/browser/404.html
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
         with:
+          name: angular-dist
           path: dist/learn-angular/browser
+          retention-days: 1
 
   mutation:
     name: Mutation Tests (>=90% Score, Incremental)
@@ -103,13 +97,26 @@ jobs:
           retention-days: 14
 
   deploy:
-    name: Deploy to GitHub Pages
+    name: Deploy to Cloudflare Workers
     needs: [build, mutation]
     runs-on: ubuntu-latest
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: cloudflare
+      url: https://learn-angular.dolipe.dev
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: angular-dist
+          path: dist/learn-angular/browser
+
+      - name: Deploy with Wrangler
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: deploy
