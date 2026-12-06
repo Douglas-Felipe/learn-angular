@@ -59,7 +59,9 @@
             ●
           </span>
           <span class="text-ng-info">{{ block.signature }}</span>
-          <span class="text-ng-text-subtle">&#123;</span>
+          @if (!block.omitBraces) {
+            <span class="text-ng-text-subtle">&#123;</span>
+          }
         </div>
         <div class="pl-8 text-ng-text-subtle">{{ block.descriptionComment }}</div>
         <div class="pl-8 text-ng-text-muted">{{ block.exampleLine }}</div>
@@ -68,10 +70,14 @@
             // [DEBUG] {{ block.debugLine }}
           </div>
         }
-        <div class="pl-5 text-ng-text-subtle">{{ block.closingBrace ?? '}' }}</div>
+        @if (!block.omitBraces) {
+          <div class="pl-5 text-ng-text-subtle">{{ block.closingBrace ?? '}' }}</div>
+        }
       </div>
     }
 
-    <div class="px-3 py-1 text-ng-text-subtle">&#125;</div>
+    @if (showClassClosingBrace()) {
+      <div class="px-3 py-1 text-ng-text-subtle">&#125;</div>
+    }
   </div>
 </section>

@@ -1,0 +1,97 @@
+<section aria-labelledby="di-decorators-heading" class="ng-card ui-card-stage space-y-5 p-6">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="space-y-1">
+      <span class="inline-flex items-center rounded border border-ng-success/35 bg-ng-success/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-success">
+        2. Criando um serviço no Angular v22
+      </span>
+      <h2 id="di-decorators-heading" class="display-title text-xl font-bold text-ng-text">
+        <code class="font-mono">&#64;Service()</code> vs <code class="font-mono">&#64;Injectable()</code>
+      </h2>
+      <p class="text-sm text-ng-text-muted">
+        Entenda o que muda na declaração, na
+        <app-term-tooltip
+          data-testid="di-term-auto-provided"
+          [label]="glossary.autoProvided.label"
+          [title]="glossary.autoProvided.title"
+          [description]="glossary.autoProvided.description"
+        />
+        e no
+        <app-term-tooltip
+          data-testid="di-term-tree-shakable"
+          [label]="glossary.treeShakable.label"
+          [title]="glossary.treeShakable.title"
+          [description]="glossary.treeShakable.description"
+        />.
+      </p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    @for (card of decoratorCards; track card.id) {
+      <article
+        [attr.data-testid]="'decorator-card-' + card.id"
+        class="flex flex-col justify-between space-y-3 rounded-xl border border-ng-border bg-ng-bg p-5"
+      >
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span
+              [class]="'inline-flex items-center rounded border px-2.5 py-0.5 font-mono text-xs font-semibold ' + accentBadgeClasses[card.accent]"
+            >
+              {{ card.badge }}
+            </span>
+            <code class="font-mono text-[11px] text-ng-text-subtle">
+              {{ card.ivyInstruction }}
+            </code>
+          </div>
+
+          <div>
+            <h3 class="display-title font-mono text-xl font-bold text-ng-text">
+              {{ card.title }}
+            </h3>
+            <p class="text-xs text-ng-text-muted">{{ card.subtitle }}</p>
+          </div>
+
+          <p class="rounded-lg border border-ng-border bg-ng-surface px-3 py-2 text-xs font-medium text-ng-text">
+            {{ card.defaultBehavior }}
+          </p>
+
+          <pre class="overflow-x-auto rounded-lg border border-ng-border bg-ng-code p-3 font-mono text-xs leading-relaxed text-ng-text-muted"><code>{{ card.codeSnippet }}</code></pre>
+
+          <ul class="space-y-1.5 text-xs leading-relaxed text-ng-text-muted">
+            @for (bullet of card.bullets; track bullet) {
+              <li class="flex items-start gap-2">
+                <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-ng-purple" aria-hidden="true"></span>
+                <span>{{ bullet }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <p class="rounded-lg border border-ng-border/80 bg-ng-surface px-3 py-2 font-mono text-[11px] text-ng-text">
+          {{ card.whenToUse }}
+        </p>
+      </article>
+    }
+  </div>
+
+  <div class="overflow-x-auto rounded-xl border border-ng-border">
+    <table class="w-full border-collapse text-left text-xs">
+      <thead class="bg-ng-bg font-mono text-[11px] text-ng-text-subtle">
+        <tr class="border-b border-ng-border">
+          <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Critério</th>
+          <th scope="col" class="px-4 py-3 font-semibold text-ng-success">&#64;Service() (v22+)</th>
+          <th scope="col" class="px-4 py-3 font-semibold text-ng-purple">&#64;Injectable() (Clássico)</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-ng-border bg-ng-surface text-ng-text-muted">
+        @for (row of comparisonRows; track row.id) {
+          <tr>
+            <td class="whitespace-nowrap px-4 py-3 font-mono font-bold text-ng-text">{{ row.criterion }}</td>
+            <td class="px-4 py-3">{{ row.serviceV22 }}</td>
+            <td class="px-4 py-3">{{ row.injectableClassic }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

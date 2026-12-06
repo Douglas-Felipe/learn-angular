@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -522,12 +524,28 @@ html:not(.dark) {
     }
   }
 
+  @keyframes di-arrow-climb {
+    0%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.75;
+    }
+    50% {
+      transform: translateY(-3px);
+      opacity: 1;
+    }
+  }
+
   .ivy-trigger-pulse {
     animation: ivy-trigger-pulse 480ms var(--ease-out);
   }
 
   .ivy-arrow-active {
     animation: ivy-arrow-slide 900ms var(--ease-out) infinite;
+  }
+
+  .di-arrow-active {
+    animation: di-arrow-climb 900ms var(--ease-out) infinite;
   }
 
   .ivy-dom-flash {
@@ -543,6 +561,7 @@ html:not(.dark) {
     .ivy-tree-shaking,
     .ivy-trigger-pulse,
     .ivy-arrow-active,
+    .di-arrow-active,
     .ivy-dom-flash {
       animation: none;
     }

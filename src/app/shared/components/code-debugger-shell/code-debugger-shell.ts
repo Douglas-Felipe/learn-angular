@@ -15,4 +15,5 @@ export class CodeDebuggerShell {
   readonly breakpointBadgeClasses = input.required<string>();
   readonly breakpointDotClass = input.required<string>();
   readonly blocks = input.required<readonly DebuggerCodeBlockView[]>();
+  readonly showClassClosingBrace = input<boolean>(true);
 }

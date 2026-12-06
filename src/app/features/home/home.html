@@ -101,6 +101,30 @@
       </p>
     </a>
 
+    <a
+      routerLink="/dependency-injection"
+      data-testid="card-di"
+      class="ng-card ng-card-interactive ui-item-card group block space-y-2.5 p-5"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span
+          class="inline-flex items-center rounded border border-ng-success/35 bg-ng-success/10 px-2 py-0.5 font-mono text-[11px] font-medium text-ng-success"
+        >
+          04 • DI
+        </span>
+        <span class="font-mono text-[11px] text-ng-purple transition-transform group-hover:translate-x-0.5">
+          Disponível →
+        </span>
+      </div>
+      <h2 class="display-title text-base font-semibold text-ng-text">
+        Injeção de Dependências
+      </h2>
+      <p class="text-xs leading-[1.65] text-ng-text-muted">
+        Compare <code class="font-mono text-ng-text">&#64;Service()</code> vs <code class="font-mono text-ng-text">&#64;Injectable()</code>,
+        entenda <code class="font-mono text-ng-text">inject()</code> e <code class="font-mono text-ng-text">providers</code> e navegue na árvore de DI.
+      </p>
+    </a>
+
     @for (module of upcomingModules; track module.id) {
       <article
         aria-disabled="true"

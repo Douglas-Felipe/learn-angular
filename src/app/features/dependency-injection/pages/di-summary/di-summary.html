@@ -1,0 +1,293 @@
+<div class="mx-auto max-w-5xl space-y-8 pb-10">
+  <!-- Hero / Header -->
+  <header class="space-y-3 border-b border-ng-border pb-6">
+    <h1 class="display-title text-balance text-3xl font-black tracking-tight text-ng-text sm:text-4xl">
+      Como funciona a <span class="ng-gradient-text">Injeção de Dependências</span> no Angular?
+    </h1>
+
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text-muted sm:text-base">
+      Entenda o modelo mental moderno de
+      <app-term-tooltip
+        data-testid="di-term-di"
+        [label]="glossary.di.label"
+        [title]="glossary.di.title"
+        [description]="glossary.di.description"
+      />: como o
+      <app-term-tooltip
+        data-testid="di-term-injector"
+        [label]="glossary.injector.label"
+        [title]="glossary.injector.title"
+        [description]="glossary.injector.description"
+      />
+      conecta <strong class="text-ng-text">Tokens</strong> e
+      <app-term-tooltip
+        data-testid="di-term-provider"
+        [label]="glossary.provider.label"
+        [title]="glossary.provider.title"
+        [description]="glossary.provider.description"
+      />s, a diferença real entre <code class="font-mono text-ng-text">&#64;Service()</code> e
+      <code class="font-mono text-ng-text">&#64;Injectable()</code> no Angular v22 e como usar
+      <code class="font-mono text-ng-text">inject()</code> com segurança.
+    </p>
+  </header>
+
+  <!-- Seção 1: Overview Geral (Token -> Provider -> Injector) -->
+  <section aria-labelledby="di-overview-heading" class="space-y-4">
+    <div class="space-y-1">
+      <h2 id="di-overview-heading" class="display-title text-xl font-bold text-ng-text">
+        1. Visão geral: as 3 peças do DI
+      </h2>
+      <p class="text-sm text-ng-text-muted">
+        Em vez de acoplar classes com <code class="font-mono text-ng-text">new</code>, você declara o que precisa e deixa o Angular resolver o ciclo de vida e o compartilhamento da instância.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      @for (pillar of pillars; track pillar.id) {
+        <article
+          [attr.data-testid]="'di-pillar-' + pillar.id"
+          class="ng-card ui-item-card flex flex-col justify-between space-y-3 p-5"
+        >
+          <div class="space-y-2.5">
+            <span
+              [class]="'inline-flex items-center rounded border px-2.5 py-0.5 font-mono text-xs font-semibold ' + accentBadgeClasses[pillar.accent]"
+            >
+              {{ pillar.badge }}
+            </span>
+
+            <h3 class="display-title text-lg font-bold text-ng-text">
+              {{ pillar.title }}
+            </h3>
+
+            <p class="font-mono text-xs font-semibold text-ng-purple">
+              {{ pillar.analogy }}
+            </p>
+
+            <p class="text-xs leading-[1.65] text-ng-text-muted">
+              {{ pillar.description }}
+            </p>
+          </div>
+
+          <p class="rounded-lg border border-ng-border bg-ng-bg px-3 py-2 text-xs font-medium text-ng-text">
+            {{ pillar.highlight }}
+          </p>
+        </article>
+      }
+    </div>
+
+    <aside
+      data-testid="di-overview-mnemonic"
+      class="rounded-xl border border-ng-purple/40 bg-ng-purple/10 p-4 space-y-1.5"
+    >
+      <div class="font-mono text-xs font-bold uppercase tracking-wider text-ng-purple">
+        Fluxo em uma frase
+      </div>
+      <p class="text-sm leading-[1.65] text-ng-text">
+        Quem consome pede um <strong>Token</strong> dentro do
+        <app-term-tooltip
+          data-testid="di-term-context"
+          [label]="glossary.injectionContext.label"
+          [title]="glossary.injectionContext.title"
+          [description]="glossary.injectionContext.description"
+        />; o <strong>Injector</strong> sobe a hierarquia (<code class="font-mono">ElementInjector</code> →
+        <code class="font-mono">EnvironmentInjector</code>), localiza o <strong>Provider</strong>, cacheia a instância naquele escopo e a entrega.
+      </p>
+    </aside>
+  </section>
+
+  <!-- Seção 2: @Service() (v22) vs @Injectable() (Clássico) -->
+  <app-di-decorators-comparison />
+
+  <!-- Seção 3: Principais formas de injetar no Angular Moderno -->
+  <section aria-labelledby="di-modern-inject-heading" class="ng-card ui-card-stage space-y-5 p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="space-y-1">
+        <span class="inline-flex items-center rounded border border-ng-purple/35 bg-ng-purple/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-purple">
+          3. Consumo Moderno
+        </span>
+        <h2 id="di-modern-inject-heading" class="display-title text-xl font-bold text-ng-text">
+          Principais formas de injetar dependências hoje
+        </h2>
+      </div>
+      <app-term-tooltip
+        data-testid="di-term-token"
+        [label]="glossary.injectionToken.label"
+        [title]="glossary.injectionToken.title"
+        [description]="glossary.injectionToken.description"
+      />
+    </div>
+
+    <p class="text-xs leading-relaxed text-ng-text-muted sm:text-sm">
+      {{ modernExample.caption }}
+    </p>
+
+    <app-code-debugger-shell
+      data-testid="di-modern-code-shell"
+      ariaLabel="Formas modernas de injeção de dependências com inject() no Angular v22"
+      [fileName]="modernExample.fileName"
+      [breakpointLabel]="modernExample.breakpointLabel"
+      [breakpointBadgeClasses]="modernTheme.badgeClasses"
+      [breakpointDotClass]="modernTheme.dotClass"
+      [blocks]="modernBlocks"
+    >
+      <span
+        debuggerHeaderActions
+        class="rounded border border-ng-purple/35 bg-ng-purple/10 px-2.5 py-1 font-mono text-xs font-semibold text-ng-purple"
+      >
+        {{ modernExample.badge }}
+      </span>
+
+      <ng-container debuggerClassHeader>
+        <div class="pb-1 text-xs text-ng-text-subtle">
+          export const API_URL = new InjectionToken&lt;string&gt;('API_URL');
+        </div>
+        <div>
+          <span class="text-ng-secondary">&#64;Component</span>(&#123; selector:
+          <span class="text-ng-success">'app-checkout'</span> &#125;)
+        </div>
+        <div>
+          <span class="text-ng-secondary">export class</span>
+          <span class="text-ng-info"> CheckoutComponent</span> &#123;
+        </div>
+        <div class="pl-4 text-xs text-ng-text-subtle">
+          private readonly injector = inject(Injector);
+        </div>
+      </ng-container>
+    </app-code-debugger-shell>
+  </section>
+
+  <!-- Seção 4: O que são Providers & Onde provê-los -->
+  <section aria-labelledby="di-providers-heading" class="ng-card ui-card-stage space-y-5 p-6">
+    <div class="space-y-1">
+      <span class="inline-flex items-center rounded border border-ng-info/35 bg-ng-info/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-info">
+        4. Providers &amp; Escopos
+      </span>
+      <h2 id="di-providers-heading" class="display-title text-xl font-bold text-ng-text">
+        O que são <code class="font-mono">providers</code> e onde declarar cada um?
+      </h2>
+      <p class="text-sm text-ng-text-muted">
+        Um provider é o mapa <code class="font-mono text-ng-text">&#123; provide: Token, ... &#125;</code> que define <strong>como</strong> criar o valor e <strong>em qual Injector</strong> a instância vai viver.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      @for (pType of providerTypes; track pType.id) {
+        <article
+          [attr.data-testid]="'provider-type-' + pType.id"
+          class="flex flex-col justify-between space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4"
+        >
+          <div class="space-y-2">
+            <span
+              [class]="'inline-flex items-center rounded border px-2 py-0.5 font-mono text-xs font-bold ' + accentBadgeClasses[pType.accent]"
+            >
+              {{ pType.badge }}
+            </span>
+            <h3 class="display-title text-base font-bold text-ng-text">
+              {{ pType.title }}
+            </h3>
+            <code class="block overflow-x-auto rounded-lg border border-ng-border bg-ng-code px-3 py-2 font-mono text-xs text-ng-text">
+              {{ pType.snippet }}
+            </code>
+            <p class="text-xs leading-[1.65] text-ng-text-muted">
+              {{ pType.description }}
+            </p>
+          </div>
+          <p class="font-mono text-[11px] text-ng-text-subtle">
+            Quando usar: {{ pType.useCase }}
+          </p>
+        </article>
+      }
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-ng-border">
+      <table class="w-full border-collapse text-left text-xs">
+        <thead class="bg-ng-bg font-mono text-[11px] text-ng-text-subtle">
+          <tr class="border-b border-ng-border">
+            <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Onde declarar</th>
+            <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Injector</th>
+            <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Tempo de vida</th>
+            <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Tree-shakable</th>
+            <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Uso recomendado</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-ng-border bg-ng-surface text-ng-text-muted">
+          @for (scope of providerScopes; track scope.id) {
+            <tr>
+              <td class="whitespace-nowrap px-4 py-3 font-mono font-bold text-ng-text">{{ scope.where }}</td>
+              <td class="px-4 py-3">{{ scope.injector }}</td>
+              <td class="px-4 py-3">{{ scope.lifetime }}</td>
+              <td class="px-4 py-3">{{ scope.treeShakable }}</td>
+              <td class="px-4 py-3">{{ scope.recommendation }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Seção 5: Modificadores de Injeção (InjectOptions) -->
+  <app-di-modifiers-guide />
+
+  <!-- Seção 6: Curiosidade — Injeção de Componentes e Diretivas (Não recomendado como padrão) -->
+  <section
+    aria-labelledby="di-curiosity-heading"
+    data-testid="di-component-injection-curiosity"
+    class="ng-card space-y-4 border-ng-warning/40 bg-ng-warning/5 p-6"
+  >
+    <div class="space-y-2">
+      <span class="inline-flex items-center rounded border border-ng-warning/45 bg-ng-warning/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-warning">
+        {{ curiosity.badge }}
+      </span>
+      <h2 id="di-curiosity-heading" class="display-title text-lg font-bold text-ng-text">
+        {{ curiosity.title }}
+      </h2>
+      <p class="text-xs leading-[1.65] text-ng-text-muted sm:text-sm">
+        {{ curiosity.explanation }}
+      </p>
+    </div>
+
+    <pre class="overflow-x-auto rounded-lg border border-ng-border bg-ng-code p-3.5 font-mono text-xs leading-relaxed text-ng-text-muted"><code>{{ curiosity.snippet }}</code></pre>
+
+    <div class="space-y-2">
+      <div class="font-mono text-xs font-bold text-ng-warning">
+        Por que evitar como prática padrão?
+      </div>
+      <ul class="space-y-1.5 text-xs leading-relaxed text-ng-text-muted">
+        @for (reason of curiosity.whyNotRecommended; track reason) {
+          <li class="flex items-start gap-2">
+            <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-ng-warning" aria-hidden="true"></span>
+            <span>{{ reason }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <p class="rounded-lg border border-ng-border bg-ng-bg px-3.5 py-2.5 text-xs font-medium leading-relaxed text-ng-text">
+      {{ curiosity.preferInstead }}
+    </p>
+  </section>
+
+  <!-- Seção 7: CTA para a Árvore de DI Interativa -->
+  <section aria-label="Abrir laboratório da árvore de DI">
+    <a
+      [routerLink]="labCta.route"
+      data-testid="cta-di-tree"
+      class="ng-card ng-card-interactive ui-item-card group block space-y-2.5 p-6"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="rounded border border-ng-purple/35 bg-ng-purple/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-purple">
+          {{ labCta.badge }}
+        </span>
+        <span class="font-mono text-xs font-semibold text-ng-purple transition-transform group-hover:translate-x-0.5">
+          {{ labCta.buttonLabel }}
+        </span>
+      </div>
+      <h2 class="display-title text-lg font-bold text-ng-text">
+        {{ labCta.title }}
+      </h2>
+      <p class="text-xs leading-[1.65] text-ng-text-muted sm:text-sm">
+        {{ labCta.description }}
+      </p>
+    </a>
+  </section>
+</div>

@@ -23,7 +23,7 @@ describe('Home', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render the hero gradient title and active Hooks, State, and Browser cards', () => {
+  it('should render the hero gradient title and active Hooks, State, Browser, and DI cards', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Angular');
     expect(compiled.textContent).toContain('por debaixo dos panos');
@@ -32,20 +32,22 @@ describe('Home', () => {
     const hooksCard = compiled.querySelector('[data-testid="card-hooks"]');
     const stateCard = compiled.querySelector('[data-testid="card-state"]');
     const browserCard = compiled.querySelector('[data-testid="card-browser"]');
+    const diCard = compiled.querySelector('[data-testid="card-di"]');
 
     expect(hooksCard?.getAttribute('href')).toBe('/life-cycle');
     expect(stateCard?.getAttribute('href')).toBe('/change-detection');
     expect(browserCard?.getAttribute('href')).toBe('/rendering');
+    expect(diCard?.getAttribute('href')).toBe('/dependency-injection');
   });
 
-  it('should render 15 module cards in total with 3 active cards and 12 upcoming cards disabled in order', () => {
+  it('should render 15 module cards in total with 4 active cards and 11 upcoming cards disabled in order', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const activeCards = compiled.querySelectorAll('a.ui-item-card');
     const upcomingCards = Array.from(compiled.querySelectorAll('article.ui-item-card'));
 
-    expect(UPCOMING_HOME_MODULES.length).toBe(12);
-    expect(activeCards.length).toBe(3);
-    expect(upcomingCards.length).toBe(12);
+    expect(UPCOMING_HOME_MODULES.length).toBe(11);
+    expect(activeCards.length).toBe(4);
+    expect(upcomingCards.length).toBe(11);
     expect(compiled.querySelectorAll('.ui-item-card').length).toBe(15);
     expect(upcomingCards.map((card) => card.getAttribute('data-testid'))).toEqual(
       UPCOMING_HOME_MODULES.map((module) => `card-${module.id}`)

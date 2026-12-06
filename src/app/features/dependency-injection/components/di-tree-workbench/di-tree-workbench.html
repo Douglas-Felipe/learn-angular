@@ -1,0 +1,351 @@
+<div class="mx-auto max-w-6xl space-y-6 pb-10">
+  <!-- Header -->
+  <header class="space-y-2 border-b border-ng-border pb-5">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span
+        class="rounded border border-ng-success/35 bg-ng-success/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-success"
+      >
+        Angular DI
+      </span>
+    </div>
+
+    <h1 class="display-title text-balance text-2xl font-black tracking-tight text-ng-text sm:text-3xl">
+      Árvore de <span class="ng-gradient-text">Injeção de Dependências</span> &amp; Modificadores
+    </h1>
+
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text-muted sm:text-base">
+      Altere o <code class="font-mono text-ng-text">autoProvided</code> do serviço, onde o provider é declarado e os modificadores de busca na esquerda para observar em tempo real como o Angular percorre
+      <app-term-tooltip
+        data-testid="di-lab-term-element"
+        [label]="glossary.elementInjector.label"
+        [title]="glossary.elementInjector.title"
+        [description]="glossary.elementInjector.description"
+      />,
+      <app-term-tooltip
+        data-testid="di-lab-term-env"
+        [label]="glossary.environmentInjector.label"
+        [title]="glossary.environmentInjector.title"
+        [description]="glossary.environmentInjector.description"
+      />
+      e
+      <app-term-tooltip
+        data-testid="di-lab-term-null"
+        [label]="glossary.nullInjector.label"
+        [title]="glossary.nullInjector.title"
+        [description]="glossary.nullInjector.description"
+      />.
+    </p>
+  </header>
+
+  <!-- Presets Bar -->
+  <section
+    aria-label="Cenários rápidos de DI"
+    class="ng-card ui-card-stage space-y-3 p-4"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="font-mono text-xs font-bold uppercase tracking-wider text-ng-text-muted">
+        Cenários prontos (clique para simular)
+      </span>
+      <button
+        type="button"
+        data-testid="di-reset-btn"
+        (click)="reset()"
+        class="ui-btn rounded-lg border border-ng-border bg-ng-bg px-3 py-1.5 font-mono text-xs font-medium text-ng-text hover:border-ng-purple/60"
+      >
+        Reiniciar padrão
+      </button>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      @for (preset of presets; track preset.id) {
+        <button
+          type="button"
+          [attr.data-testid]="'di-preset-' + preset.id"
+          [attr.aria-pressed]="activePresetId() === preset.id"
+          (click)="applyPreset(preset)"
+          [class]="presetButtonClass(preset.id)"
+        >
+          <span class="font-semibold">{{ preset.label }}</span>
+          <span class="ml-1.5 rounded border border-ng-border bg-ng-surface px-1.5 py-0.5 text-[10px] text-ng-text-subtle">
+            {{ preset.badge }}
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Two-Column Side-by-Side Workspace -->
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
+    <!-- Left Column: Controls + Live Service & Consumer Code -->
+    <div class="space-y-5">
+      <section
+        aria-label="Configuração do serviço, providers e modificadores"
+        class="ng-card ui-card-stage space-y-5 p-5"
+      >
+        <!-- 1. Service autoProvided Toggle -->
+        <div class="space-y-2">
+          <div class="font-mono text-xs font-bold uppercase tracking-wider text-ng-text">
+            1. Definição do Serviço (&#64;Service)
+          </div>
+          <button
+            type="button"
+            role="switch"
+            data-testid="di-autoprovided-toggle"
+            [attr.aria-checked]="isAutoProvided()"
+            (click)="toggleAutoProvided()"
+            [class]="toggleButtonClass(isAutoProvided()) + ' w-full'"
+          >
+            <span class="min-w-0 truncate">
+              {{
+                isAutoProvided()
+                  ? '@Service() • autoProvided: true'
+                  : '@Service({ autoProvided: false })'
+              }}
+            </span>
+            <app-di-toggle-switch [checked]="isAutoProvided()" />
+          </button>
+        </div>
+
+        <!-- 2. Providers Scope Toggles -->
+        <div class="space-y-2.5">
+          <div class="font-mono text-xs font-bold uppercase tracking-wider text-ng-text">
+            2. Onde o Provider está declarado
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              role="switch"
+              data-testid="provider-toggle-child"
+              [attr.aria-checked]="providers().child"
+              (click)="toggleProvider('child')"
+              [class]="toggleButtonClass(providers().child)"
+            >
+              <span class="min-w-0 truncate">ChildComponent</span>
+              <app-di-toggle-switch [checked]="providers().child" />
+            </button>
+
+            <button
+              type="button"
+              role="switch"
+              data-testid="provider-toggle-appRoot"
+              [attr.aria-checked]="providers().appRoot"
+              (click)="toggleProvider('appRoot')"
+              [class]="toggleButtonClass(providers().appRoot)"
+            >
+              <span class="min-w-0 truncate">AppRootComponent</span>
+              <app-di-toggle-switch [checked]="providers().appRoot" />
+            </button>
+
+            <button
+              type="button"
+              role="switch"
+              data-testid="provider-toggle-rootAppConfig"
+              [disabled]="isAutoProvided()"
+              [attr.aria-checked]="isRootActive()"
+              [title]="
+                isAutoProvided()
+                  ? 'Gerenciado automaticamente por @Service() (autoProvided: true)'
+                  : 'Alternar provider em ApplicationConfig.providers'
+              "
+              (click)="toggleProvider('rootAppConfig')"
+              [class]="
+                toggleButtonClass(isRootActive()) +
+                (isAutoProvided() ? ' cursor-not-allowed opacity-75' : '') +
+                ' sm:col-span-2'
+              "
+            >
+              <span class="min-w-0 truncate">Root (ApplicationConfig.providers)</span>
+              <span class="flex shrink-0 items-center gap-1.5">
+                @if (isAutoProvided()) {
+                  <span class="text-[10px] text-ng-text-subtle">AUTO</span>
+                }
+                <app-di-toggle-switch [checked]="isRootActive()" />
+              </span>
+            </button>
+          </div>
+
+          <div class="space-y-1.5 rounded-lg border border-ng-border bg-ng-bg p-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="font-mono text-[11px] font-semibold text-ng-text">
+                ParentComponent (Host)
+              </span>
+              <span class="font-mono text-[10px] text-ng-text-subtle">
+                host: true só enxerga viewProviders
+              </span>
+            </div>
+            <div class="flex gap-1.5" role="group" aria-label="Escopo de provider no ParentComponent">
+              @for (opt of parentProviderOptions; track opt.kind) {
+                <button
+                  type="button"
+                  [attr.data-testid]="'provider-parent-' + opt.kind"
+                  [attr.aria-pressed]="providers().parent === opt.kind"
+                  (click)="setParentProvider(opt.kind)"
+                  [class]="segmentButtonClass(providers().parent === opt.kind)"
+                >
+                  {{ opt.label }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. DI Modifiers (InjectOptions) -->
+        <div class="space-y-2">
+          <div class="font-mono text-xs font-bold uppercase tracking-wider text-ng-text">
+            3. Modificadores em inject(LoggerService, &#123; ... &#125;)
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            @for (mod of modifierOptions; track mod.key) {
+              <button
+                type="button"
+                role="switch"
+                [attr.data-testid]="'modifier-toggle-' + mod.key"
+                [attr.aria-checked]="modifiers()[mod.key]"
+                [title]="mod.description"
+                (click)="toggleModifier(mod.key)"
+                [class]="toggleButtonClass(modifiers()[mod.key])"
+              >
+                <span class="min-w-0 truncate">{{ mod.flagSnippet }}</span>
+                <app-di-toggle-switch [checked]="modifiers()[mod.key]" />
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Service & Consumer Code Shell -->
+      <app-code-debugger-shell
+        data-testid="di-playground-code-shell"
+        ariaLabel="Código ao vivo do serviço, providers e componente consumidor"
+        fileName="di-playground.ts"
+        [breakpointLabel]="currentStep().shortLabel"
+        [breakpointBadgeClasses]="debuggerTheme().badgeClasses"
+        [breakpointDotClass]="debuggerTheme().dotClass"
+        [blocks]="debuggerBlocks()"
+        [showClassClosingBrace]="false"
+      >
+        <span
+          debuggerHeaderActions
+          class="rounded border border-ng-border bg-ng-bg px-2.5 py-1 font-mono text-xs font-semibold text-ng-text-muted"
+        >
+          Ao vivo
+        </span>
+        <span debuggerClassHeader>
+          // Definição do LoggerService + Escopo de Providers + Consumo no ChildComponent
+        </span>
+      </app-code-debugger-shell>
+    </div>
+
+    <!-- Right Column: Outcome Banner + Stepper + Visual DI Tree -->
+    <div class="space-y-5">
+      @let outcome = currentStep().outcome;
+      @if (outcome) {
+        <section
+          data-testid="di-result-banner"
+          aria-live="polite"
+          [attr.data-outcome-kind]="outcome.kind"
+          [class]="'ng-card space-y-1.5 border p-4 ' + outcomeBannerClass(outcome.kind)"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-sm font-bold text-ng-text">
+              {{ outcome.title }}
+            </span>
+            @if (outcome.kind === 'resolved') {
+              <span class="rounded border border-ng-success/45 bg-ng-success/20 px-2 py-0.5 font-mono text-xs font-bold text-ng-success">
+                {{ outcome.instanceTag }}
+              </span>
+            } @else if (outcome.kind === 'optional-null') {
+              <span class="rounded border border-ng-info/45 bg-ng-info/20 px-2 py-0.5 font-mono text-xs font-bold text-ng-info">
+                null
+              </span>
+            } @else {
+              <span class="rounded border border-ng-error/45 bg-ng-error/20 px-2 py-0.5 font-mono text-xs font-bold text-ng-error">
+                {{ outcome.code }}
+              </span>
+            }
+          </div>
+          <p class="text-xs leading-relaxed text-ng-text-muted">
+            {{ outcome.detail }}
+          </p>
+        </section>
+      }
+
+      <!-- Compact Slow-Motion Stepper -->
+      <section
+        aria-label="Controle em câmera lenta da busca de DI"
+        class="ng-card ui-card-stage space-y-3 p-4"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="di-prev-btn"
+              [disabled]="stepIndex() === 0"
+              (click)="prev()"
+              class="cyber-button cyber-button-gradient px-3 py-1.5 text-xs"
+            >
+              ◀ Anterior
+            </button>
+            <button
+              type="button"
+              data-testid="di-play-btn"
+              (click)="toggleAutoPlay()"
+              [attr.aria-label]="isPlaying() ? 'Pausar Câmera Lenta' : 'Reproduzir Câmera Lenta'"
+              class="cyber-button cyber-button-gradient min-w-[8.5rem] px-3 py-1.5 text-xs"
+            >
+              {{ isPlaying() ? '⏸ Pausar' : '▶ Câmera Lenta' }}
+            </button>
+            <button
+              type="button"
+              data-testid="di-next-btn"
+              [disabled]="stepIndex() >= steps().length - 1"
+              (click)="next()"
+              class="cyber-button cyber-button-gradient px-3 py-1.5 text-xs"
+            >
+              Próximo ▶
+            </button>
+          </div>
+          <span data-testid="di-step-counter" class="font-mono text-xs font-semibold text-ng-text-muted">
+            Passo {{ currentStep().stepNumber }} / {{ steps().length - 1 }}
+          </span>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Etapas da resolução de DI">
+          @for (s of steps(); track s.stepNumber; let i = $index) {
+            <button
+              type="button"
+              [attr.data-di-step]="s.stepNumber"
+              [attr.aria-current]="i === stepIndex() ? 'step' : null"
+              (click)="goToStep(i)"
+              [class]="stepPillClass(i)"
+            >
+              {{ s.shortLabel }}
+            </button>
+          }
+        </div>
+
+        <div
+          aria-live="polite"
+          class="rounded-lg border border-ng-border bg-ng-bg px-3.5 py-2.5 space-y-1"
+        >
+          <div data-testid="di-step-title" class="font-mono text-xs font-bold text-ng-purple">
+            {{ currentStep().title }}
+          </div>
+          <p data-testid="di-step-explanation" class="text-xs leading-relaxed text-ng-text-muted">
+            {{ currentStep().explanation }}
+          </p>
+        </div>
+      </section>
+
+      <!-- Visual Hierarchical DI Tree -->
+      <app-di-tree-diagram
+        [step]="currentStep()"
+        [providers]="providers()"
+        [isAutoProvided]="isAutoProvided()"
+        [isRootActive]="isRootActive()"
+        (toggleProvider)="toggleProvider($event)"
+        (cycleParentProvider)="cycleParentProvider()"
+      />
+    </div>
+  </div>
+</div>

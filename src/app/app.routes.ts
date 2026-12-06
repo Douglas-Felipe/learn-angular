@@ -29,4 +29,11 @@ export const routes: AppRoute[] = [
     loadChildren: () =>
       import('./features/rendering/rendering.routes').then((m) => m.RENDERING_ROUTES),
   },
+  {
+    path: 'dependency-injection',
+    loadChildren: () =>
+      import('./features/dependency-injection/dependency-injection.routes').then(
+        (m) => m.DEPENDENCY_INJECTION_ROUTES
+      ),
+  },
 ];
