@@ -2,7 +2,7 @@
 
 > Um laboratório interativo para aprender e dominar o Angular moderno em **câmera lenta** — visualizando passo a passo o que acontece por debaixo dos panos, do estado em memória até a renderização no navegador.
 
-🔗 **Acesse a aplicação online:** [https://learn-angular.dolipe.dev/](https://learn-angular.dolipe.dev/)
+🔗 **Acesse a aplicação online:** [https://learn-angular.dolipe.dev](https://learn-angular.dolipe.dev)
 
 ---
 
