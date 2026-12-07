@@ -1,0 +1,22 @@
+{
+  // Worker apenas de assets estáticos (sem script): serve o build do Angular.
+  "name": "learn-angular",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/learn-angular/browser",
+    // Rotas desconhecidas (ex.: /signals) devolvem index.html com status 200,
+    // deixando o Angular Router resolver no cliente (substitui o hack do 404.html).
+    "not_found_handling": "single-page-application"
+  },
+  // Cria/atualiza automaticamente o registro DNS e o certificado do subdomínio
+  // na zona dolipe.dev (que já está na mesma conta Cloudflare).
+  "routes": [
+    {
+      "pattern": "learn-angular.dolipe.dev",
+      "custom_domain": true
+    }
+  ],
+  // Desativa a URL pública *.workers.dev: o site responde só no domínio próprio.
+  "workers_dev": false,
+  "preview_urls": false
+}
