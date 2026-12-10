@@ -28,7 +28,9 @@
     "!src/app/**/*.config.ts",
     "!src/app/**/*.constant.ts",
     "!src/app/**/index.ts",
-    "!src/app/app.routes.ts"
+    "!src/app/app.routes.ts",
+    "!src/app/app.routes.server.ts",
+    "!src/app/app.config.server.ts"
   ],
   "thresholds": {
     "high": 95,

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { CD_ZONE_JS_SEO, CD_ZONELESS_SEO } from './data/change-detection-seo.data';
 import { CHANGE_DETECTION_ROUTES } from './change-detection.routes';
 import { CdWorkbench } from './components/cd-workbench/cd-workbench';
 import { CdSummary } from './pages/cd-summary/cd-summary';
@@ -26,6 +27,7 @@ describe('CHANGE_DETECTION_ROUTES', () => {
     expect(zoneRoute.title).toBe('Detecção de Mudanças • Zone.js');
     expect(zoneRoute.data).toEqual({
       mode: 'zone-js',
+      seo: CD_ZONE_JS_SEO,
       docsUrl: 'https://angular.dev/best-practices/skipping-subtrees',
     });
     expect(await zoneRoute.loadComponent?.()).toBe(CdWorkbench);
@@ -34,6 +36,7 @@ describe('CHANGE_DETECTION_ROUTES', () => {
     expect(zonelessRoute.title).toBe('Detecção de Mudanças • Zoneless + Signals');
     expect(zonelessRoute.data).toEqual({
       mode: 'zoneless',
+      seo: CD_ZONELESS_SEO,
       docsUrl: 'https://angular.dev/guide/zoneless',
     });
     expect(await zonelessRoute.loadComponent?.()).toBe(CdWorkbench);

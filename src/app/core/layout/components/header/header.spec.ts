@@ -16,7 +16,7 @@ describe('Header', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('');
+    expect(compiled.querySelector('[data-testid="header-title"]')?.textContent?.trim()).toBe('');
 
     const docsLink = compiled.querySelector('a');
     expect(docsLink?.textContent?.trim()).toBe('?');
@@ -33,7 +33,7 @@ describe('Header', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Life Cycle');
+    expect(compiled.querySelector('[data-testid="header-title"]')?.textContent?.trim()).toBe('Life Cycle');
 
     const docsLink = compiled.querySelector('a');
     expect(docsLink?.getAttribute('href')).toBe('https://angular.dev/guide/components/lifecycle');

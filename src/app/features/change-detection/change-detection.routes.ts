@@ -1,9 +1,12 @@
 import { AppRoute, CHANGE_DETECTION_SLUGS } from '@routing';
+import { CD_SUMMARY_SEO, CD_ZONE_JS_SEO, CD_ZONELESS_SEO } from './data/change-detection-seo.data';
+import { SeoMetadata } from '../../core/seo/interfaces/seo.interface';
 import { ChangeDetectionMode } from './interfaces/change-detection.interface';
 
 export interface ChangeDetectionRouteData {
   title?: string;
   docsUrl?: string;
+  seo?: SeoMetadata;
   mode: ChangeDetectionMode;
 }
 
@@ -14,6 +17,7 @@ const zoneJsRoute: AppRoute<ChangeDetectionRouteData> = {
   title: 'Detecção de Mudanças • Zone.js',
   data: {
     mode: 'zone-js',
+    seo: CD_ZONE_JS_SEO,
     docsUrl: 'https://angular.dev/best-practices/skipping-subtrees',
   },
 };
@@ -25,6 +29,7 @@ const zonelessRoute: AppRoute<ChangeDetectionRouteData> = {
   title: 'Detecção de Mudanças • Zoneless + Signals',
   data: {
     mode: 'zoneless',
+    seo: CD_ZONELESS_SEO,
     docsUrl: 'https://angular.dev/guide/zoneless',
   },
 };
@@ -41,6 +46,7 @@ export const CHANGE_DETECTION_ROUTES: AppRoute[] = [
     title: 'Detecção de Mudanças • Resumo',
     data: {
       docsUrl: 'https://angular.dev/best-practices/skipping-subtrees',
+      seo: CD_SUMMARY_SEO,
     },
   },
   zoneJsRoute,
