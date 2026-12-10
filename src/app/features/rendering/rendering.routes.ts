@@ -1,4 +1,5 @@
 import { AppRoute, RENDERING_SLUGS } from '@routing';
+import { RENDERING_IVY_CYCLE_SEO, RENDERING_SUMMARY_SEO } from './data/rendering-seo.data';
 
 export const RENDERING_ROUTES: AppRoute[] = [
   {
@@ -13,6 +14,7 @@ export const RENDERING_ROUTES: AppRoute[] = [
     title: 'Renderização & DOM • Resumo',
     data: {
       docsUrl: 'https://blog.angular.dev/ivys-internal-data-structures-f410509c7480',
+      seo: RENDERING_SUMMARY_SEO,
     },
   },
   {
@@ -24,6 +26,7 @@ export const RENDERING_ROUTES: AppRoute[] = [
     title: 'Renderização & DOM • Ciclo do Angular Ivy',
     data: {
       docsUrl: 'https://angular.dev/guide/components/lifecycle#aftereveryrender-and-afternextrender',
+      seo: RENDERING_IVY_CYCLE_SEO,
     },
   },
 ];

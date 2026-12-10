@@ -44,6 +44,13 @@ A plataforma é modular e foi desenhada para cobrir os conceitos fundamentais e 
 * **04 • Injeção de Dependências (`/dependency-injection`):**
   Guia moderno de DI comparando `@Service()` (Angular v22) vs `@Injectable()`, `inject()`, `providers` (`useClass`, `useValue`, `useFactory`, `useExisting`), modificadores de injeção (`self`, `skipSelf`, `host`, `optional`) e a curiosidade de injetar componentes/diretivas, acompanhado de um laboratório interativo da árvore hierárquica de injetores (`ElementInjector` → `EnvironmentInjector` → `NullInjector`) com diagnóstico em tempo real de `NG0201`.
 
+### 🔎 SEO
+
+* **Prerender (SSG):** todas as rotas são pré-renderizadas no build (`outputMode: static`), então o Google lê o HTML completo sem executar JavaScript.
+* **Metadados por rota:** cada rota define `data.seo` (`title`, `description`, `faq`) em `features/*/data/*-seo.data.ts`; o `SeoService` e o `SeoTitleStrategy` geram `<title>`, description, canonical, Open Graph, Twitter Card e JSON-LD (`WebSite` + `TechArticle`).
+* **Perguntas frequentes visíveis:** o `faq` da rota é renderizado no fim de cada página (`SeoFaq`) com perguntas em linguagem natural, como "Como funciona o ciclo de vida do Angular?".
+* **`robots.txt` e `sitemap.xml`** em `public/`. Ao criar uma nova página, adicione a URL no sitemap e um `seo` na rota.
+
 ### 🟡 O que está por vir (Roadmap Futuro)
 
 * **05 • Grafo de Reatividade (Signals):**

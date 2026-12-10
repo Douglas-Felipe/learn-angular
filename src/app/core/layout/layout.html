@@ -16,6 +16,9 @@
     />
     <main class="relative flex-1 p-6 md:p-8 lg:p-10">
       <ng-content></ng-content>
+      @if (currentRoute().seo?.faq; as faq) {
+        <app-seo-faq [items]="faq" />
+      }
     </main>
   </div>
 </div>

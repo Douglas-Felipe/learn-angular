@@ -1,4 +1,6 @@
 import { AppRoute } from '@routing';
+import { HOME_SEO } from './features/home/data/home-seo.data';
+import { LIFE_CYCLE_SEO } from './features/life-cycle/data/life-cycle-seo.data';
 
 export const routes: AppRoute[] = [
   {
@@ -7,6 +9,7 @@ export const routes: AppRoute[] = [
     title: 'Home',
     data: {
       docsUrl: 'https://angular.dev/overview',
+      seo: HOME_SEO,
     },
   },
   {
@@ -15,6 +18,7 @@ export const routes: AppRoute[] = [
     title: 'Life Cycle',
     data: {
       docsUrl: 'https://angular.dev/guide/components/lifecycle',
+      seo: LIFE_CYCLE_SEO,
     },
   },
   {

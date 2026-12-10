@@ -18,7 +18,14 @@ const testRoutes: AppRoute[] = [
     path: 'life-cycle',
     component: DummyPage,
     title: 'Life Cycle',
-    data: { docsUrl: 'https://angular.dev/guide/components/lifecycle' },
+    data: {
+      docsUrl: 'https://angular.dev/guide/components/lifecycle',
+      seo: {
+        title: 'SEO',
+        description: 'Desc',
+        faq: [{ question: 'Pergunta?', answer: 'Resposta.' }],
+      },
+    },
   },
   {
     path: 'blocked',
@@ -63,7 +70,7 @@ describe('Layout', () => {
 
     const header = compiled.querySelector('app-header');
     expect(header).toBeTruthy();
-    expect(header?.querySelector('h1')?.textContent?.trim()).toBe('Home');
+    expect(header?.querySelector('[data-testid="header-title"]')?.textContent?.trim()).toBe('Home');
     expect(header?.querySelector('a')?.getAttribute('href')).toBe('https://angular.dev/overview');
   });
 
@@ -78,9 +85,21 @@ describe('Layout', () => {
     expect(container.scrollTop).toBe(0);
     const compiled = fixture.nativeElement as HTMLElement;
     const header = compiled.querySelector('app-header');
-    expect(header?.querySelector('h1')?.textContent?.trim()).toBe('Life Cycle');
+    expect(header?.querySelector('[data-testid="header-title"]')?.textContent?.trim()).toBe('Life Cycle');
     expect(header?.querySelector('a')?.getAttribute('href')).toBe(
       'https://angular.dev/guide/components/lifecycle'
+    );
+  });
+
+  it('should render the SEO FAQ only on routes that define it', async () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('[data-testid="seo-faq"]')).toBeNull();
+
+    await router.navigateByUrl('/life-cycle');
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('[data-testid="seo-faq"] h3')?.textContent?.trim()).toBe(
+      'Pergunta?'
     );
   });
 
