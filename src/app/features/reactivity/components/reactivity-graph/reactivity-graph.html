@@ -1,0 +1,104 @@
+<div
+  tabindex="0"
+  role="group"
+  aria-label="Diagrama do grafo, role para os lados em telas pequenas"
+  class="overflow-x-auto rounded-xl focus-visible:outline-2 focus-visible:outline-ng-purple"
+>
+  <svg
+    role="img"
+    data-testid="reactivity-graph"
+    viewBox="0 0 970 350"
+    class="w-full min-w-[820px] font-mono"
+    [attr.aria-label]="ariaLabel()"
+  >
+    <defs>
+      <marker
+        id="reactivity-push-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto"
+      >
+        <path d="M0 0 10 5 0 10z" class="fill-ng-warning" />
+      </marker>
+      <marker
+        id="reactivity-pull-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M0 0 10 5 0 10z" class="fill-ng-info" />
+      </marker>
+    </defs>
+
+    @for (edge of edges(); track edge.id) {
+      <line
+        [attr.data-edge]="edge.id"
+        [attr.data-flow]="edge.flow"
+        [attr.x1]="edge.x1"
+        [attr.y1]="edge.y1"
+        [attr.x2]="edge.x2"
+        [attr.y2]="edge.y2"
+        [attr.stroke-dasharray]="edge.isDashed ? '6 5' : null"
+        [attr.marker-end]="edge.flow === 'push' ? 'url(#reactivity-push-arrow)' : null"
+        [attr.marker-start]="edge.flow === 'pull' ? 'url(#reactivity-pull-arrow)' : null"
+        [class]="edge.class"
+        stroke-width="2"
+      />
+    }
+
+    @for (node of nodes(); track node.id) {
+      <g
+        [attr.data-node]="node.id"
+        [attr.data-status]="node.status"
+        [attr.transform]="'translate(' + node.position.x + ' ' + node.position.y + ')'"
+      >
+        <rect
+          [attr.width]="nodeWidth"
+          [attr.height]="nodeHeight"
+          [attr.stroke-dasharray]="node.isLive ? null : '6 5'"
+          [class]="'transition-colors duration-200 ' + node.classes.box"
+          rx="12"
+          stroke-width="2"
+        />
+        <text x="12" y="21" font-size="11" class="fill-ng-text-subtle">{{ node.kind }}</text>
+        @if (node.kind !== 'effect') {
+          <text
+            [attr.x]="nodeWidth - 12"
+            y="21"
+            font-size="11"
+            text-anchor="end"
+            class="fill-ng-text-subtle"
+          >
+            v{{ node.version }}
+          </text>
+        }
+        <text x="12" y="42" font-size="14" font-weight="700" class="fill-ng-text">
+          {{ node.id }}
+        </text>
+        <text x="12" y="64" font-size="16" font-weight="700" class="fill-ng-text">
+          {{ node.value }}
+        </text>
+        <text x="12" y="84" font-size="11" font-weight="600" [class]="node.classes.text">
+          {{ node.statusLabel }}
+        </text>
+        @if (node.kind !== 'signal') {
+          <text
+            [attr.x]="nodeWidth - 12"
+            y="84"
+            font-size="11"
+            text-anchor="end"
+            class="fill-ng-text-subtle"
+          >
+            {{ node.recomputes }}x
+          </text>
+        }
+      </g>
+    }
+  </svg>
+</div>

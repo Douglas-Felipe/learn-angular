@@ -43,6 +43,8 @@ A plataforma é modular e foi desenhada para cobrir os conceitos fundamentais e 
   Visão guiada de como o **Angular Ivy** compila templates em instruções `ɵɵ*` (`rf & 1` vs `rf & 2`), cria o `TView` no `firstCreatePass`, compara slots na `LView` (`LView` + `LContainer`), realiza Tree Shaking interativo e avança até o **Browser Paint** e os callbacks pós-pintura (`afterNextRender` e `afterEveryRender`).
 * **04 • Injeção de Dependências (`/dependency-injection`):**
   Guia moderno de DI comparando `@Service()` (Angular v22) vs `@Injectable()`, `inject()`, `providers` (`useClass`, `useValue`, `useFactory`, `useExisting`), modificadores de injeção (`self`, `skipSelf`, `host`, `optional`) e a curiosidade de injetar componentes/diretivas, acompanhado de um laboratório interativo da árvore hierárquica de injetores (`ElementInjector` → `EnvironmentInjector` → `NullInjector`) com diagnóstico em tempo real de `NG0201`.
+* **05 • Grafo de Reatividade (`/reactivity`):**
+  Visualização passo a passo do grafo *push-pull* de `signal`, `computed`, `linkedSignal` e `effect`, evidenciando marcação de sujeira, avaliação *lazy* e execução livre de recálculos duplicados.
 
 ### 🔎 SEO
 
@@ -53,8 +55,6 @@ A plataforma é modular e foi desenhada para cobrir os conceitos fundamentais e 
 
 ### 🟡 O que está por vir (Roadmap Futuro)
 
-* **05 • Grafo de Reatividade (Signals):**
-  Visualização passo a passo do grafo *push-pull* de `signal`, `computed`, `linkedSignal` e `effect`, evidenciando marcação de sujeira, avaliação *lazy* e execução livre de recálculos duplicados.
 * **06 • View Encapsulation (Styles):**
   Inspeção de como `Emulated`, `ShadowDom` e `None` geram atributos `_ngcontent` e `_nghost` e isolam seletores CSS no DOM.
 * **07 • Diretivas & `hostDirectives`:**

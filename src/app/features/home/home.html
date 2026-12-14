@@ -125,6 +125,31 @@
       </p>
     </a>
 
+    <a
+      routerLink="/reactivity"
+      data-testid="card-signals"
+      class="ng-card ng-card-interactive ui-item-card group block space-y-2.5 p-5"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span
+          class="inline-flex items-center rounded border border-ng-warning/35 bg-ng-warning/10 px-2 py-0.5 font-mono text-[11px] font-medium text-ng-warning"
+        >
+          05 • Signals
+        </span>
+        <span class="font-mono text-[11px] text-ng-purple transition-transform group-hover:translate-x-0.5">
+          Disponível →
+        </span>
+      </div>
+      <h2 class="display-title text-base font-semibold text-ng-text">
+        Grafo de Reatividade
+      </h2>
+      <p class="text-xs leading-[1.65] text-ng-text-muted">
+        Veja em câmera lenta o grafo push-pull de <code class="font-mono text-ng-text">signal</code>,
+        <code class="font-mono text-ng-text">computed</code>, <code class="font-mono text-ng-text">linkedSignal</code> e
+        <code class="font-mono text-ng-text">effect</code> sem recálculos duplicados.
+      </p>
+    </a>
+
     @for (module of upcomingModules; track module.id) {
       <article
         aria-disabled="true"

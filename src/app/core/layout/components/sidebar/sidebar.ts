@@ -1,7 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { CHANGE_DETECTION_PATHS, DEPENDENCY_INJECTION_PATHS, RENDERING_PATHS } from '@routing';
+import {
+  CHANGE_DETECTION_PATHS,
+  DEPENDENCY_INJECTION_PATHS,
+  REACTIVITY_PATH,
+  RENDERING_PATHS,
+} from '@routing';
 import { NavItem } from './interfaces/nav-item.interface';
 
 @Component({
@@ -93,6 +98,13 @@ export class Sidebar {
           badge: 'Lab',
         },
       ],
+    },
+    {
+      label: 'Reatividade',
+      route: REACTIVITY_PATH,
+      icon: 'reactivity',
+      exact: false,
+      description: 'Grafo push-pull de Signals',
     },
   ]);
 

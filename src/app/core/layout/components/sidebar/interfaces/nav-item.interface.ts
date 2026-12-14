@@ -1,4 +1,10 @@
-export type NavIconId = 'home' | 'lifecycle' | 'change-detection' | 'rendering' | 'dependency-injection';
+export type NavIconId =
+  | 'home'
+  | 'lifecycle'
+  | 'change-detection'
+  | 'rendering'
+  | 'dependency-injection'
+  | 'reactivity';
 
 export interface NavChildItem {
   label: string;
