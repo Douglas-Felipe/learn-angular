@@ -3,6 +3,7 @@ import {
   INITIAL_PRECO,
   INITIAL_QUANTIDADE,
   REACTIVITY_NODES,
+  REACTIVITY_STEP_TEXT,
   SHIPPING_COST,
 } from '../data/reactivity-graph.data';
 import {
@@ -15,6 +16,7 @@ import {
   ReactivityNodeStatus,
   ReactivityStep,
   ReactivityStepKind,
+  ReactivityStepText,
   ReactivityValues,
 } from '../interfaces/reactivity.interface';
 
@@ -90,8 +92,7 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
   const emit = (
     kind: ReactivityStepKind,
     nodeId: ReactivityNodeId | null,
-    label: string,
-    title: string,
+    { label, title }: ReactivityStepText,
     activeEdges: readonly ReactivityEdgeId[] = [],
   ): void => {
     const snapshots = Object.fromEntries(
@@ -117,17 +118,20 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
     const edges = edgesInto(node.definition);
 
     if (Object.is(previous, next)) {
-      emit('recompute-equal', id, `${id} =`, `${id} recalcula e continua ${next}`, edges);
+      emit('recompute-equal', id, REACTIVITY_STEP_TEXT.recomputeEqual(id, next), edges);
       return;
     }
     node.value = next;
     node.version++;
     if (id === 'registro') {
-      emit('effect-run', id, 'effect', `O effect roda: console.log('Total:', ${next})`, edges);
+      emit('effect-run', id, REACTIVITY_STEP_TEXT.effectRun(next), edges);
       return;
     }
-    const change = previous === null ? next : `${previous} → ${next}`;
-    emit('recompute', id, id, `${id} recalcula: ${change}`, edges);
+    const text =
+      previous === null
+        ? REACTIVITY_STEP_TEXT.firstCompute(id, next)
+        : REACTIVITY_STEP_TEXT.recompute(id, previous, next);
+    emit('recompute', id, text, edges);
   };
 
   const dependenciesChanged = (node: RuntimeNode): boolean =>
@@ -148,13 +152,17 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
     }
     if (node.dirty) {
       node.dirty = false;
-      emit('reuse', id, `${id} ✓`, `${id} reaproveita ${node.value}`, edgesInto(node.definition));
+      emit('reuse', id, REACTIVITY_STEP_TEXT.reuse(id, node.value), edgesInto(node.definition));
     }
   }
 
-  /** Marca os consumidores vivos em profundidade e devolve as arestas percorridas. */
+  /**
+   * Marca os consumidores vivos em profundidade e devolve as arestas percorridas. A ordem é a
+   * inversa da declaração porque o grafo fica vivo a partir do effect: `total` se registra em
+   * `subtotal` antes de `frete`.
+   */
   const markConsumersDirty = (id: ReactivityNodeId): ReactivityEdgeId[] =>
-    [...nodes.values()].flatMap((consumer) => {
+    [...nodes.values()].reverse().flatMap((consumer) => {
       const { definition } = consumer;
       if (!definition.isLive || consumer.dirty || !definition.dependencies.includes(id)) {
         return [];
@@ -167,18 +175,18 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
     const node = getNode(target);
     const call = `${target}.set(${typeof value === 'string' ? `'${value}'` : value})`;
     if (Object.is(node.value, value)) {
-      emit('write-ignored', target, 'set()', `${call} não muda nada`);
+      emit('write-ignored', target, REACTIVITY_STEP_TEXT.writeIgnored(call));
       return;
     }
     node.value = value;
     node.version++;
-    emit('write', target, 'set()', call);
+    emit('write', target, REACTIVITY_STEP_TEXT.write(call));
 
     const edges = markConsumersDirty(target);
     if (edges.length > 0) {
-      emit('push', target, 'push', `${target} avisa os consumidores`, edges);
+      emit('push', target, REACTIVITY_STEP_TEXT.push(target), edges);
     } else {
-      emit('push-stopped', target, 'push', 'Os consumidores já estavam sujos');
+      emit('push-stopped', target, REACTIVITY_STEP_TEXT.pushStopped);
     }
   };
 
@@ -190,14 +198,14 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
     const dirtyPath = [...nodes.values()]
       .filter((node) => node.dirty)
       .flatMap((node) => edgesInto(node.definition));
-    emit('check', 'registro', 'pull', 'O effect pergunta: total mudou?', dirtyPath);
+    emit('check', 'registro', REACTIVITY_STEP_TEXT.check, dirtyPath);
 
     if (dependenciesChanged(effectNode)) {
       recompute('registro');
       return;
     }
     effectNode.dirty = false;
-    emit('effect-skipped', 'registro', 'effect ✓', 'O effect não precisa rodar');
+    emit('effect-skipped', 'registro', REACTIVITY_STEP_TEXT.effectSkipped);
   };
 
   const readFromOutside = (id: ReactivityDerivedId): void => {
@@ -205,7 +213,7 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
     const recomputesBefore = node.recomputes;
     read(id);
     if (node.recomputes === recomputesBefore) {
-      emit('read-cached', id, `${id}()`, `${id}() devolve ${node.value} do cache`);
+      emit('read-cached', id, REACTIVITY_STEP_TEXT.readCached(id, node.value));
     }
   };
 
@@ -215,7 +223,7 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
   recompute('registro');
   nodes.forEach((node) => (node.recomputes = 0));
   steps.length = 0;
-  emit('initial', null, 'Início', 'Grafo montado e estável');
+  emit('initial', null, REACTIVITY_STEP_TEXT.initial);
 
   for (const action of actions) {
     switch (action.type) {

@@ -3,7 +3,7 @@ import { SeoMetadata } from '../../../core/seo/interfaces/seo.interface';
 export const HOME_SEO: SeoMetadata = {
   title: 'Learn Angular: aprenda Angular moderno visualmente, passo a passo',
   description:
-    'Laboratório interativo e gratuito em português para entender o Angular por dentro: ciclo de vida, detecção de mudanças, renderização Ivy e injeção de dependências.',
+    'Laboratório interativo e gratuito em português para entender o Angular por dentro: ciclo de vida, detecção de mudanças, renderização Ivy, injeção de dependências e Signals.',
   faq: [
     {
       question: 'O que é o Learn Angular?',
@@ -13,7 +13,7 @@ export const HOME_SEO: SeoMetadata = {
     {
       question: 'Quais assuntos do Angular posso aprender aqui?',
       answer:
-        'Ciclo de vida de componentes (hooks), detecção de mudanças com Zone.js e zoneless, renderização do Angular Ivy (TView, LView e instruções ɵɵ) e injeção de dependências com inject(), providers e a árvore de injetores.',
+        'Ciclo de vida de componentes (hooks), detecção de mudanças com Zone.js e zoneless, renderização do Angular Ivy (TView, LView e instruções ɵɵ), injeção de dependências com inject(), providers e a árvore de injetores, e o grafo de reatividade dos Signals (signal, computed, linkedSignal e effect).',
     },
     {
       question: 'O conteúdo é atualizado para o Angular mais recente?',

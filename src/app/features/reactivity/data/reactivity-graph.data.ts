@@ -5,6 +5,7 @@ import {
   ReactivityScenario,
   ReactivityStepCopy,
   ReactivityStepKind,
+  ReactivityStepText,
   ShippingOption,
 } from '../interfaces/reactivity.interface';
 
@@ -165,6 +166,43 @@ export const REACTIVITY_STEP_COPY: Readonly<Record<ReactivityStepKind, Reactivit
       'Nada mudou desde a última leitura, então o computed devolve o valor guardado em cache sem rodar a função.',
   },
 };
+
+type StepTextValue = string | number | null;
+
+/** Rótulo da pill e título de cada passo, montados com os valores da simulação. */
+export const REACTIVITY_STEP_TEXT = {
+  initial: { label: 'Início', title: 'Grafo montado e estável' },
+  check: { label: 'pull', title: 'O effect pergunta: total mudou?' },
+  effectSkipped: { label: 'effect ✓', title: 'O effect não precisa rodar' },
+  pushStopped: { label: 'push', title: 'Os consumidores já estavam sujos' },
+  push: (id: string) => ({ label: 'push', title: `${id} avisa os consumidores` }),
+  write: (call: string) => ({ label: 'set()', title: call }),
+  writeIgnored: (call: string) => ({ label: 'set()', title: `${call} não muda nada` }),
+  firstCompute: (id: string, value: StepTextValue) => ({
+    label: id,
+    title: `${id} calcula pela primeira vez: ${value}`,
+  }),
+  recompute: (id: string, previous: StepTextValue, next: StepTextValue) => ({
+    label: id,
+    title: `${id} recalcula: ${previous} → ${next}`,
+  }),
+  recomputeEqual: (id: string, value: StepTextValue) => ({
+    label: `${id} =`,
+    title: `${id} recalcula e continua ${value}`,
+  }),
+  reuse: (id: string, value: StepTextValue) => ({
+    label: `${id} ✓`,
+    title: `${id} reaproveita ${value}`,
+  }),
+  effectRun: (value: StepTextValue) => ({
+    label: 'effect',
+    title: `O effect roda: console.log('Total:', ${value})`,
+  }),
+  readCached: (id: string, value: StepTextValue) => ({
+    label: `${id}()`,
+    title: `${id}() devolve ${value} do cache`,
+  }),
+} satisfies Record<string, ReactivityStepText | ((...args: never[]) => ReactivityStepText)>;
 
 export const REACTIVITY_STATUS_LABELS: Readonly<Record<ReactivityNodeStatus, string>> = {
   clean: 'limpo',

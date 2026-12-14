@@ -76,12 +76,15 @@ export interface ReactivityNodeSnapshot {
   readonly status: ReactivityNodeStatus;
 }
 
-export interface ReactivityStep {
+export interface ReactivityStepText {
+  readonly label: string;
+  readonly title: string;
+}
+
+export interface ReactivityStep extends ReactivityStepText {
   readonly kind: ReactivityStepKind;
   /** Nó em foco; `null` no estado inicial. */
   readonly nodeId: ReactivityNodeId | null;
-  readonly label: string;
-  readonly title: string;
   readonly nodes: Readonly<Record<ReactivityNodeId, ReactivityNodeSnapshot>>;
   readonly activeEdges: readonly ReactivityEdgeId[];
 }

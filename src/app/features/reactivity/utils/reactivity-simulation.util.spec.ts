@@ -80,9 +80,9 @@ describe('buildReactivitySteps', () => {
 
     expect(push.activeEdges).toEqual([
       'quantidade->subtotal',
-      'subtotal->frete',
-      'frete->total',
+      'subtotal->total',
       'total->registro',
+      'subtotal->frete',
     ]);
     expect(push.nodes.quantidade.status).toBe('clean');
     expect(push.nodes.parcela.status).toBe('unread');
@@ -161,7 +161,7 @@ describe('buildReactivitySteps', () => {
     const steps = run('lazy');
 
     expect(summarize(steps).slice(1)).toEqual([
-      ['recompute', 'parcela', 'parcela recalcula: 12'],
+      ['recompute', 'parcela', 'parcela calcula pela primeira vez: 12'],
       ['read-cached', 'parcela()', 'parcela() devolve 12 do cache'],
     ]);
     expect(steps[2].nodes.parcela).toEqual({
