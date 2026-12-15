@@ -1,6 +1,7 @@
-import { AppRoute } from '@routing';
+import { AppRoute, REACTIVITY_SLUG } from '@routing';
 import { HOME_SEO } from './features/home/data/home-seo.data';
 import { LIFE_CYCLE_SEO } from './features/life-cycle/data/life-cycle-seo.data';
+import { REACTIVITY_SEO } from './features/reactivity/data/reactivity-seo.data';
 
 export const routes: AppRoute[] = [
   {
@@ -39,5 +40,17 @@ export const routes: AppRoute[] = [
       import('./features/dependency-injection/dependency-injection.routes').then(
         (m) => m.DEPENDENCY_INJECTION_ROUTES
       ),
+  },
+  {
+    path: REACTIVITY_SLUG,
+    loadComponent: () =>
+      import('./features/reactivity/components/reactivity-workbench/reactivity-workbench').then(
+        (m) => m.ReactivityWorkbench
+      ),
+    title: 'Grafo de Reatividade',
+    data: {
+      docsUrl: 'https://angular.dev/guide/signals',
+      seo: REACTIVITY_SEO,
+    },
   },
 ];

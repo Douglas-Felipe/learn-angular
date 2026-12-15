@@ -2,13 +2,6 @@ import { UpcomingModuleCard } from '../interfaces/home.interface';
 
 export const UPCOMING_HOME_MODULES: readonly UpcomingModuleCard[] = [
   {
-    id: 'signals',
-    badge: '05 • Signals',
-    title: 'Grafo de Reatividade',
-    description:
-      'Veja em câmera lenta o grafo push-pull de signal, computed, linkedSignal e effect sem recálculos duplicados.',
-  },
-  {
     id: 'styles',
     badge: '06 • Styles',
     title: 'View Encapsulation',

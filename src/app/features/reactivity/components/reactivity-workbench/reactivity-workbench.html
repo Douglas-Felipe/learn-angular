@@ -1,0 +1,147 @@
+<div class="mx-auto max-w-6xl space-y-6 pb-10">
+  <header class="space-y-2 border-b border-ng-border pb-5">
+    <h1
+      class="display-title text-balance text-2xl font-black tracking-tight text-ng-text sm:text-3xl"
+    >
+      Como funciona o <span class="ng-gradient-text">Grafo de Reatividade</span> do Angular
+    </h1>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text sm:text-base">
+      Um carrinho de compras feito com signals. Cada escrita percorre o grafo em duas fases: um
+      <app-term-tooltip
+        [label]="glossary.push.label"
+        [title]="glossary.push.title"
+        [description]="glossary.push.description"
+      />
+      que só avisa e um
+      <app-term-tooltip
+        [label]="glossary.pull.label"
+        [title]="glossary.pull.title"
+        [description]="glossary.pull.description"
+      />
+      que calcula. É isso que torna os valores derivados
+      <app-term-tooltip
+        [label]="glossary.lazy.label"
+        [title]="glossary.lazy.title"
+        [description]="glossary.lazy.description"
+      />
+      e
+      <app-term-tooltip
+        [label]="glossary.glitchFree.label"
+        [title]="glossary.glitchFree.title"
+        [description]="glossary.glitchFree.description"
+      />.
+    </p>
+  </header>
+
+  <section aria-label="Cenários e passos" class="ng-card ui-card-stage space-y-4 p-5">
+    <div class="space-y-3 border-b border-ng-border/80 pb-4">
+      <div role="group" aria-label="Cenários" class="flex flex-wrap gap-2">
+        @for (option of scenarios; track option.id) {
+          <button
+            type="button"
+            [attr.data-scenario]="option.id"
+            [attr.aria-pressed]="scenario() === option"
+            (click)="selectScenario(option)"
+            [class]="scenarioButtonClass(option)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+      <p data-testid="scenario-description" class="text-sm leading-[1.65] text-ng-text-muted">
+        {{ scenario().description }}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button
+        type="button"
+        data-testid="reactivity-prev-btn"
+        [disabled]="stepIndex() === 0"
+        (click)="playback.prev()"
+        class="cyber-button cyber-button-gradient text-xs"
+      >
+        ◀ Passo Anterior
+      </button>
+      <button
+        type="button"
+        data-testid="reactivity-play-btn"
+        [attr.aria-label]="playback.isPlaying() ? 'Pausar Auto-Play' : 'Iniciar Auto-Play'"
+        (click)="playback.togglePlay()"
+        class="cyber-button cyber-button-gradient min-w-[7.5rem] text-xs"
+      >
+        {{ playback.isPlaying() ? '⏸ Pausar' : '▶ Auto-Play' }}
+      </button>
+      <button
+        type="button"
+        data-testid="reactivity-next-btn"
+        [disabled]="stepIndex() >= steps().length - 1"
+        (click)="playback.next()"
+        class="cyber-button cyber-button-gradient text-xs"
+      >
+        Próximo Passo ▶
+      </button>
+      <button
+        type="button"
+        data-testid="reactivity-reset-btn"
+        (click)="playback.reset()"
+        class="ui-btn rounded-lg border border-ng-border bg-ng-bg px-3 py-2 font-mono text-xs font-medium text-ng-text hover:border-ng-purple/60"
+      >
+        Reiniciar
+      </button>
+    </div>
+
+    <div role="group" aria-label="Passos do cenário" class="flex flex-wrap gap-2">
+      @for (step of steps(); track $index) {
+        <button
+          type="button"
+          [attr.data-step]="$index"
+          [attr.aria-current]="$index === stepIndex() ? 'step' : null"
+          (click)="playback.goTo($index)"
+          [class]="stepPillClass($index)"
+        >
+          {{ $index + 1 }}. {{ step.label }}
+        </button>
+      }
+    </div>
+
+    <div aria-live="polite" class="space-y-2 rounded-xl border border-ng-border bg-ng-bg p-5">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span
+          data-testid="step-phase"
+          [class]="
+            'rounded border px-2.5 py-0.5 font-mono text-xs font-bold ' + theme().badgeClasses
+          "
+        >
+          {{ copy().phase }}
+        </span>
+        <h2 data-testid="step-title" class="font-mono text-sm font-bold text-ng-text">
+          {{ currentStep().title }}
+        </h2>
+      </div>
+      <p data-testid="step-explanation" class="text-sm leading-[1.65] text-ng-text sm:text-base">
+        {{ copy().explanation }}
+      </p>
+    </div>
+  </section>
+
+  <section aria-label="Grafo de reatividade" class="ng-card ui-card-stage space-y-3 p-5">
+    <app-reactivity-graph [step]="currentStep()" />
+    <p class="text-xs leading-[1.65] text-ng-text-muted">
+      <strong class="text-ng-text">v1</strong> é a versão do valor e
+      <strong class="text-ng-text">0x</strong> conta quantas vezes a função rodou neste cenário. O
+      tracejado marca um computed que nenhum effect ou template lê.
+    </p>
+  </section>
+
+  <app-code-debugger-shell
+    ariaLabel="Código do carrinho com signals"
+    fileName="carrinho.ts"
+    [breakpointLabel]="currentStep().label"
+    [breakpointBadgeClasses]="theme().badgeClasses"
+    [breakpointDotClass]="theme().dotClass"
+    [blocks]="codeBlocks()"
+  >
+    <span debuggerClassHeader>export class Carrinho &#123;</span>
+  </app-code-debugger-shell>
+</div>

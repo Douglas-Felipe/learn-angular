@@ -1,5 +1,8 @@
 export const LIFE_CYCLE_PATH = '/life-cycle';
 
+export const REACTIVITY_SLUG = 'reactivity';
+export const REACTIVITY_PATH = `/${REACTIVITY_SLUG}`;
+
 export const CHANGE_DETECTION_SLUGS = {
   summary: 'resumo',
   zoneJs: 'zone-js',
