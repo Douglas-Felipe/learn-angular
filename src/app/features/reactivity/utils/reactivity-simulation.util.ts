@@ -31,6 +31,8 @@ interface RuntimeNode {
   recomputes: number;
   /** Versão de cada dependência na última execução. */
   readonly seen: Map<ReactivityNodeId, number>;
+  /** Consumidores vivos, na ordem em que leram este nó pela primeira vez (como no Angular). */
+  readonly liveConsumers: Set<ReactivityDerivedId>;
 }
 
 const COMPUTATIONS: {
@@ -57,7 +59,9 @@ const FOCUS_STATUS: Readonly<Partial<Record<ReactivityStepKind, ReactivityNodeSt
 const edgesInto = (definition: ReactivityNodeDefinition): ReactivityEdgeId[] =>
   definition.dependencies.map((dependency): ReactivityEdgeId => `${dependency}->${definition.id}`);
 
-export const REACTIVITY_EDGES: readonly ReactivityEdgeId[] = REACTIVITY_NODES.flatMap(edgesInto);
+export const REACTIVITY_EDGES = REACTIVITY_NODES.flatMap(({ id: to, dependencies, isLive }) =>
+  dependencies.map((from) => ({ id: `${from}->${to}` as ReactivityEdgeId, from, to, isLive })),
+);
 
 /**
  * Executa as ações sobre uma réplica do algoritmo push-pull de `@angular/core/primitives/signals`
@@ -69,7 +73,15 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
   const nodes = new Map<ReactivityNodeId, RuntimeNode>(
     REACTIVITY_NODES.map((definition) => [
       definition.id,
-      { definition, value: null, version: 0, dirty: false, recomputes: 0, seen: new Map() },
+      {
+        definition,
+        value: null,
+        version: 0,
+        dirty: false,
+        recomputes: 0,
+        seen: new Map(),
+        liveConsumers: new Set(),
+      },
     ]),
   );
   const getNode = (id: ReactivityNodeId): RuntimeNode => nodes.get(id)!;
@@ -109,6 +121,11 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
   const recompute = (id: ReactivityDerivedId): void => {
     const node = getNode(id);
     const previous = node.value;
+    if (node.definition.isLive) {
+      node.definition.dependencies.forEach((dependency) =>
+        getNode(dependency).liveConsumers.add(id),
+      );
+    }
     const next = COMPUTATIONS[id](read);
     node.definition.dependencies.forEach((dependency) =>
       node.seen.set(dependency, getNode(dependency).version),
@@ -123,7 +140,7 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
     }
     node.value = next;
     node.version++;
-    if (id === 'registro') {
+    if (node.definition.kind === 'effect') {
       emit('effect-run', id, REACTIVITY_STEP_TEXT.effectRun(next), edges);
       return;
     }
@@ -142,12 +159,12 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
 
   /** Deixa o nó atualizado, recalculando só se alguma dependência mudou de versão. */
   function refresh(id: ReactivityNodeId): void {
-    if (id === 'preco' || id === 'quantidade') {
+    const node = getNode(id);
+    if (node.definition.kind === 'signal') {
       return;
     }
-    const node = getNode(id);
     if (dependenciesChanged(node)) {
-      recompute(id);
+      recompute(id as ReactivityDerivedId); // só signals não têm computação
       return;
     }
     if (node.dirty) {
@@ -156,19 +173,15 @@ export function buildReactivitySteps(actions: readonly ReactivityAction[]): Reac
     }
   }
 
-  /**
-   * Marca os consumidores vivos em profundidade e devolve as arestas percorridas. A ordem é a
-   * inversa da declaração porque o grafo fica vivo a partir do effect: `total` se registra em
-   * `subtotal` antes de `frete`.
-   */
+  /** Marca os consumidores vivos em profundidade e devolve as arestas percorridas. */
   const markConsumersDirty = (id: ReactivityNodeId): ReactivityEdgeId[] =>
-    [...nodes.values()].reverse().flatMap((consumer) => {
-      const { definition } = consumer;
-      if (!definition.isLive || consumer.dirty || !definition.dependencies.includes(id)) {
+    [...getNode(id).liveConsumers].flatMap((consumerId) => {
+      const consumer = getNode(consumerId);
+      if (consumer.dirty) {
         return [];
       }
       consumer.dirty = true;
-      return [`${id}->${definition.id}` as const, ...markConsumersDirty(definition.id)];
+      return [`${id}->${consumerId}` as const, ...markConsumersDirty(consumerId)];
     });
 
   const write = ({ target, value }: Extract<ReactivityAction, { type: 'set' }>): void => {

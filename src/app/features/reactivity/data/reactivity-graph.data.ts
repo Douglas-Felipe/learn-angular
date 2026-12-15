@@ -217,14 +217,14 @@ export const REACTIVITY_STATUS_LABELS: Readonly<Record<ReactivityNodeStatus, str
 export const REACTIVITY_CODE_BLOCKS: readonly ReactivityCodeBlock[] = [
   {
     id: 'preco',
-    signature: 'preco = signal(50);',
+    signature: `preco = signal(${INITIAL_PRECO});`,
     descriptionComment: '// Fonte: só muda com set() ou update()',
     exampleLine: '',
     omitBraces: true,
   },
   {
     id: 'quantidade',
-    signature: 'quantidade = signal(2);',
+    signature: `quantidade = signal(${INITIAL_QUANTIDADE});`,
     descriptionComment: '// Fonte: só muda com set() ou update()',
     exampleLine: '',
     omitBraces: true,
@@ -240,13 +240,15 @@ export const REACTIVITY_CODE_BLOCKS: readonly ReactivityCodeBlock[] = [
     id: 'frete',
     signature: 'frete = linkedSignal<Frete>(() =>',
     descriptionComment: '// Derivado, mas aceita set() até a origem mudar',
-    exampleLine: "return this.subtotal() >= 200 ? 'Grátis' : 'Padrão';",
+    exampleLine: `return this.subtotal() >= ${FREE_SHIPPING_MIN} ? 'Grátis' : 'Padrão';`,
     closingBrace: '});',
   },
   {
     id: 'total',
     signature: 'total = computed(() =>',
-    descriptionComment: '// Padrão 20, Grátis 0, Expresso 40',
+    descriptionComment: `// ${Object.entries(SHIPPING_COST)
+      .map(([option, cost]) => `${option} ${cost}`)
+      .join(', ')}`,
     exampleLine: 'return this.subtotal() + CUSTO_FRETE[this.frete()];',
     closingBrace: '});',
   },

@@ -10,7 +10,7 @@ const summarize = (steps: readonly ReactivityStep[]): string[][] =>
 
 describe('buildReactivitySteps', () => {
   it('should expose one edge per dependency', () => {
-    expect(REACTIVITY_EDGES).toEqual([
+    expect(REACTIVITY_EDGES.map((edge) => edge.id)).toEqual([
       'preco->subtotal',
       'quantidade->subtotal',
       'subtotal->frete',

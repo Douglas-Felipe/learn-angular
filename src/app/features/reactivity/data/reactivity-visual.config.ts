@@ -33,12 +33,10 @@ export const NODE_STATUS_CLASSES: Readonly<
   reused: { box: 'fill-ng-success/10 stroke-ng-success', text: 'fill-ng-success' },
 };
 
-export const EDGE_IDLE_CLASS = 'stroke-ng-text-subtle opacity-40';
-
 export const EDGE_FLOW_CLASSES: Readonly<Record<ReactivityFlow, string>> = {
   push: 'stroke-ng-warning',
   pull: 'stroke-ng-info',
-  none: EDGE_IDLE_CLASS,
+  none: 'stroke-ng-text-subtle opacity-40',
 };
 
 export const SCENARIO_BUTTON_BASE_CLASS =

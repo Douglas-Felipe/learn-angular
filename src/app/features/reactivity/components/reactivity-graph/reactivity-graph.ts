@@ -6,14 +6,26 @@ import {
 } from '../../data/reactivity-graph.data';
 import {
   EDGE_FLOW_CLASSES,
-  EDGE_IDLE_CLASS,
   GRAPH_NODE_HEIGHT,
   GRAPH_NODE_POSITIONS,
   GRAPH_NODE_WIDTH,
   NODE_STATUS_CLASSES,
 } from '../../data/reactivity-visual.config';
-import { ReactivityNodeId, ReactivityStep } from '../../interfaces/reactivity.interface';
+import { ReactivityStep } from '../../interfaces/reactivity.interface';
 import { REACTIVITY_EDGES } from '../../utils/reactivity-simulation.util';
+
+const EDGE_GEOMETRY = REACTIVITY_EDGES.map(({ id, from, to, isLive }) => {
+  const start = GRAPH_NODE_POSITIONS[from];
+  const end = GRAPH_NODE_POSITIONS[to];
+  return {
+    id,
+    x1: start.x + GRAPH_NODE_WIDTH + 4,
+    y1: start.y + GRAPH_NODE_HEIGHT / 2,
+    x2: end.x - 4,
+    y2: end.y + GRAPH_NODE_HEIGHT / 2,
+    isDashed: !isLive,
+  };
+});
 
 @Component({
   selector: 'app-reactivity-graph',
@@ -44,21 +56,9 @@ export class ReactivityGraph {
   protected readonly edges = computed(() => {
     const { kind, activeEdges } = this.step();
     const { flow } = REACTIVITY_STEP_COPY[kind];
-    return REACTIVITY_EDGES.map((id) => {
-      const [from, to] = id.split('->') as [ReactivityNodeId, ReactivityNodeId];
-      const isActive = activeEdges.includes(id);
-      const start = GRAPH_NODE_POSITIONS[from];
-      const end = GRAPH_NODE_POSITIONS[to];
-      return {
-        id,
-        x1: start.x + GRAPH_NODE_WIDTH + 4,
-        y1: start.y + GRAPH_NODE_HEIGHT / 2,
-        x2: end.x - 4,
-        y2: end.y + GRAPH_NODE_HEIGHT / 2,
-        flow: isActive ? flow : 'none',
-        class: isActive ? EDGE_FLOW_CLASSES[flow] : EDGE_IDLE_CLASS,
-        isDashed: to === 'parcela',
-      };
+    return EDGE_GEOMETRY.map((edge) => {
+      const edgeFlow = activeEdges.includes(edge.id) ? flow : 'none';
+      return { ...edge, flow: edgeFlow, class: EDGE_FLOW_CLASSES[edgeFlow] };
     });
   });
 
