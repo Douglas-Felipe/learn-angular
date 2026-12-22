@@ -1,10 +1,11 @@
 import { EqualityPanelKind } from '../interfaces/equality-demo.interface';
+import { ACCENT_THEME } from './reactivity-visual.config';
 
 export const EQUALITY_PANEL_CLASSES: Readonly<
   Record<EqualityPanelKind, { readonly label: string; readonly badge: string }>
 > = {
-  bug: { label: 'Com bug', badge: 'border-ng-error/40 bg-ng-error/15 text-ng-error' },
-  fixed: { label: 'Correto', badge: 'border-ng-success/40 bg-ng-success/15 text-ng-success' },
+  bug: { label: 'Com bug', badge: ACCENT_THEME.error.badgeClasses },
+  fixed: { label: 'Correto', badge: ACCENT_THEME.success.badgeClasses },
 };
 
 export const EQUALITY_ARROW_CLASSES: Readonly<

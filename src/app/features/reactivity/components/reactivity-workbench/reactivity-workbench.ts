@@ -2,7 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { CodeDebuggerShell } from '../../../../shared/components/code-debugger-shell/code-debugger-shell';
 import { TermTooltip } from '../../../../shared/components/term-tooltip/term-tooltip';
 import { createStepPlayback } from '../../../../shared/utils/step-playback.util';
-import { getStepPillClass } from '../../../../shared/utils/stepper-classes.util';
+import { getOptionButtonClass, getStepPillClass } from '../../../../shared/utils/stepper-classes.util';
 import { REACTIVITY_GLOSSARY } from '../../data/reactivity-glossary.data';
 import {
   REACTIVITY_CODE_BLOCKS,
@@ -10,11 +10,7 @@ import {
   REACTIVITY_SCENARIOS,
   REACTIVITY_STEP_COPY,
 } from '../../data/reactivity-graph.data';
-import {
-  ACCENT_THEME,
-  SCENARIO_BUTTON_BASE_CLASS,
-  SCENARIO_BUTTON_STATE_CLASSES,
-} from '../../data/reactivity-visual.config';
+import { ACCENT_THEME } from '../../data/reactivity-visual.config';
 import { ReactivityScenario } from '../../interfaces/reactivity.interface';
 import { buildReactivitySteps } from '../../utils/reactivity-simulation.util';
 import { ReactivityGraph } from '../reactivity-graph/reactivity-graph';
@@ -59,8 +55,7 @@ export class ReactivityWorkbench {
   }
 
   protected scenarioButtonClass(scenario: ReactivityScenario): string {
-    const state = this.scenario() === scenario ? 'active' : 'idle';
-    return SCENARIO_BUTTON_BASE_CLASS + SCENARIO_BUTTON_STATE_CLASSES[state];
+    return getOptionButtonClass(this.scenario() === scenario);
   }
 
   protected stepPillClass(index: number): string {

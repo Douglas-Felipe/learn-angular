@@ -1,6 +1,12 @@
-import { getStepPillClass } from './stepper-classes.util';
+import { getOptionButtonClass, getStepPillClass } from './stepper-classes.util';
 
 describe('stepper-classes.util', () => {
+  it('should highlight only the active option button', () => {
+    expect(getOptionButtonClass(true)).toContain('bg-ng-purple/15 text-ng-text ring-1');
+    expect(getOptionButtonClass(false)).toContain('border-ng-border bg-ng-bg text-ng-text-muted');
+    expect(getOptionButtonClass(false)).not.toContain('ring-1');
+  });
+
   it('should return active, done, and pending classes with default and custom padding', () => {
     const active = getStepPillClass(1, 1);
     expect(active).toContain('px-3 py-2');

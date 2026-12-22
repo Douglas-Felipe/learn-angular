@@ -59,7 +59,7 @@ describe('IvyCycleWorkbench', () => {
     // Debugger highlights trigger block and shows initial signature
     const debuggerHost = compiled.querySelector('app-code-debugger-shell');
     const browserCardHost = compiled.querySelector('app-ivy-browser-paint-card');
-    expect(debuggerHost?.classList.contains('block')).toBe(true);
+    expect(debuggerHost?.classList.contains('grid')).toBe(true);
     expect(browserCardHost?.classList.contains('block')).toBe(true);
 
     const triggerBlock = compiled.querySelector('[data-phase-block="trigger"]');

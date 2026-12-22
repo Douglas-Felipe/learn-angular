@@ -14,7 +14,8 @@ import { DebuggerCodeBlockView } from './code-debugger-shell.interface';
   selector: 'app-code-debugger-shell',
   templateUrl: './code-debugger-shell.html',
   host: {
-    class: 'block',
+    // Trilha minmax(0, 1fr): linhas longas rolam aqui dentro, sem alargar quem usa o componente.
+    class: 'grid grid-cols-1 content-start',
   },
 })
 export class CodeDebuggerShell {

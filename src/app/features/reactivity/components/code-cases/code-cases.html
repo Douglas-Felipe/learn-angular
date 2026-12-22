@@ -7,7 +7,7 @@
     @for (item of cases(); track item.title) {
       <article
         data-testid="code-case"
-        class="min-w-0 space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4"
+        class="space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4"
       >
         <h3 class="text-sm font-bold text-ng-text">{{ item.title }}</h3>
         <p class="text-sm leading-[1.65] text-ng-text-muted">{{ item.description }}</p>
@@ -19,7 +19,7 @@
           >
             <span
               debuggerHeaderActions
-              class="rounded border border-ng-error/40 bg-ng-error/15 px-2 py-0.5 text-xs font-bold text-ng-error"
+              [class]="'rounded border px-2 py-0.5 text-xs font-bold ' + theme.error.badgeClasses"
               >✗ Evite</span
             >
           </app-code-debugger-shell>
@@ -30,7 +30,7 @@
           >
             <span
               debuggerHeaderActions
-              class="rounded border border-ng-success/40 bg-ng-success/15 px-2 py-0.5 text-xs font-bold text-ng-success"
+              [class]="'rounded border px-2 py-0.5 text-xs font-bold ' + theme.success.badgeClasses"
               >✓ Prefira</span
             >
           </app-code-debugger-shell>

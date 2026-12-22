@@ -1,6 +1,6 @@
 import { UntrackedPanel, UntrackedSourceId } from '../interfaces/untracked-demo.interface';
 
-export const UNTRACKED_USERS = ['Ana', 'Bruno', 'Carla'] as const;
+export const UNTRACKED_USERS: readonly string[] = ['Ana', 'Bruno', 'Carla'];
 export const UNTRACKED_VISIBLE_LOGS = 3;
 
 export const UNTRACKED_SOURCES: readonly UntrackedSourceId[] = ['currentUser', 'counter'];

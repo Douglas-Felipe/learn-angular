@@ -30,7 +30,7 @@
     @for (card of decoratorCards; track card.id) {
       <article
         [attr.data-testid]="'decorator-card-' + card.id"
-        class="flex min-w-0 flex-col justify-between space-y-3 rounded-xl border border-ng-border bg-ng-bg p-5"
+        class="flex flex-col justify-between space-y-3 rounded-xl border border-ng-border bg-ng-bg p-5"
       >
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">

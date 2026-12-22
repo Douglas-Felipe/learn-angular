@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { CodeDebuggerShell } from '../../../../shared/components/code-debugger-shell/code-debugger-shell';
 import { TermTooltip } from '../../../../shared/components/term-tooltip/term-tooltip';
 import { createStepPlayback } from '../../../../shared/utils/step-playback.util';
-import { getStepPillClass } from '../../../../shared/utils/stepper-classes.util';
+import { getOptionButtonClass, getStepPillClass } from '../../../../shared/utils/stepper-classes.util';
 import {
   IVY_FLOW_STEPS_COPY,
   IVY_PLAYBACK_INTERVAL_MS,
@@ -17,8 +17,6 @@ import {
   IVY_DEBUGGER_THEME,
   LAYER_CARD_BASE_CLASS,
   LAYER_CARD_CLASSES,
-  MODE_BUTTON_BASE_CLASS,
-  MODE_BUTTON_STATE_CLASSES,
 } from '../../data/ivy-visual.config';
 import { RENDERING_GLOSSARY } from '../../data/rendering-glossary.data';
 import { IvyCycleMode, IvyFlowStepId } from '../../interfaces/rendering.interface';
@@ -117,8 +115,7 @@ export class IvyCycleWorkbench {
   }
 
   protected modeButtonClass(buttonMode: IvyCycleMode): string {
-    const state = this.mode() === buttonMode ? 'active' : 'idle';
-    return MODE_BUTTON_BASE_CLASS + MODE_BUTTON_STATE_CLASSES[state];
+    return getOptionButtonClass(this.mode() === buttonMode);
   }
 
   protected layerCardClass(layerId: IvyFlowStepId): string {
