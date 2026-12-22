@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CodeDebuggerShell } from './code-debugger-shell';
+import { CODE_TOKEN_CLASSES } from './code-debugger-shell-visual.config';
 import { DebuggerCodeBlockView } from './code-debugger-shell.interface';
 
 @Component({
@@ -13,9 +14,9 @@ import { DebuggerCodeBlockView } from './code-debugger-shell.interface';
       breakpointBadgeClasses="border-ng-info text-ng-info"
       breakpointDotClass="bg-ng-info"
       [blocks]="blocks()"
+      classHeader="export class SampleComponent &#123;"
     >
       <button debuggerHeaderActions type="button">Tab</button>
-      <div debuggerClassHeader>export class SampleComponent &#123;</div>
     </app-code-debugger-shell>
   `,
 })
@@ -44,6 +45,11 @@ class TestShellHost {
     },
   ]);
 }
+
+const classOf = (root: HTMLElement, text: string): string | undefined =>
+  Array.from(root.querySelectorAll('span')).find(
+    (span) => !span.children.length && span.textContent === text,
+  )?.className;
 
 describe('CodeDebuggerShell', () => {
   let fixture: ComponentFixture<TestShellHost>;
@@ -117,9 +123,8 @@ describe('CodeDebuggerShell', () => {
           breakpointDotClass="bg-ng-info"
           [blocks]="blocks()"
           [showClassClosingBrace]="false"
-        >
-          <div debuggerClassHeader>// Header</div>
-        </app-code-debugger-shell>
+          classHeader="// Header"
+        />
       `,
     })
     class NoBracesHost {
@@ -163,9 +168,9 @@ describe('CodeDebuggerShell', () => {
     const el = snippetFixture.nativeElement as HTMLElement;
     const lines = Array.from(el.querySelectorAll('pre code > span'));
     expect(lines.map((line) => Array.from(line.children).map((part) => part.textContent))).toEqual([
-      ['', '// topo'],
-      ["abrir('http://x'); ", '// clique'],
-      ['', ''],
+      ['// topo'],
+      ['abrir', '(', "'http://x'", '); ', '// clique'],
+      [],
     ]);
     expect(lines.map((line) => line.classList.contains('border-ng-purple'))).toEqual([
       false,
@@ -177,7 +182,23 @@ describe('CodeDebuggerShell', () => {
     expect(el.textContent).not.toContain('}');
 
     snippetFixture.componentRef.setInput('fileName', 'menu.html');
+    snippetFixture.componentRef.setInput('code', '<p>Olá</p>');
     snippetFixture.detectChanges();
     expect(el.textContent).toContain('HTML');
+    expect(classOf(el, '<p>')).toBe(CODE_TOKEN_CLASSES.tag);
+  });
+
+  it('should color the class header and every line of a block, keeping the exact text', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const header = el.querySelector('[data-class-header]') as HTMLElement;
+    expect(header.textContent).toBe('export class SampleComponent {');
+    expect(classOf(header, 'export')).toBe(CODE_TOKEN_CLASSES.keyword);
+    expect(classOf(header, 'SampleComponent')).toContain('text-cyan-800');
+
+    const block = el.querySelector('[data-phase-block="second"]') as HTMLElement;
+    expect(classOf(block, 'secondHook')).toBe(CODE_TOKEN_CLASSES.function);
+    expect(classOf(block, '// second comment')).toBe(CODE_TOKEN_CLASSES.comment);
+    expect(classOf(block, 'secondCall')).toBe(CODE_TOKEN_CLASSES.function);
+    expect(classOf(block, '});')).toBe(CODE_TOKEN_CLASSES.plain);
   });
 });

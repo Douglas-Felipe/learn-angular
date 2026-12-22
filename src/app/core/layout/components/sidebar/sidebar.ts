@@ -16,12 +16,8 @@ import { NavItem } from './interfaces/nav-item.interface';
 })
 export class Sidebar {
   protected readonly isCollapsed = signal(false);
-  protected readonly expandedGroups = signal<Record<string, boolean>>({
-    [CHANGE_DETECTION_PATHS.root]: true,
-    [RENDERING_PATHS.root]: true,
-    [DEPENDENCY_INJECTION_PATHS.root]: true,
-    [REACTIVITY_PATHS.root]: true,
-  });
+  /** Grupos começam abertos; aqui ficam só os que a pessoa fechou. */
+  private readonly collapsedGroups = signal<Record<string, boolean>>({});
 
   protected readonly navItems = signal<NavItem[]>([
     {
@@ -132,11 +128,11 @@ export class Sidebar {
   ]);
 
   protected isGroupExpanded(route: string): boolean {
-    return !!this.expandedGroups()[route];
+    return !this.collapsedGroups()[route];
   }
 
   protected toggleGroup(route: string): void {
-    this.expandedGroups.update((groups) => ({
+    this.collapsedGroups.update((groups) => ({
       ...groups,
       [route]: !groups[route],
     }));

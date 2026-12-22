@@ -136,6 +136,7 @@ export interface IvyActivationStep {
 }
 
 export interface IvyActivationCodeExample {
+  readonly classHeader: string;
   readonly fileName: string;
   readonly badge: string;
   readonly breakpointLabel: string;

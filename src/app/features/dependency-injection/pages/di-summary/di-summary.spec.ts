@@ -96,7 +96,7 @@ describe('DiSummary', () => {
       const el = compiled.querySelector(`[data-testid="provider-type-${pType.id}"]`);
       expect(el).toBeTruthy();
       expect(el?.textContent).toContain(pType.badge);
-      expect(el?.textContent).toContain(pType.snippet);
+      expect(el?.textContent).toContain(pType.snippet.replaceAll('\n', ''));
     }
 
     for (const scope of DI_PROVIDER_SCOPE_ROWS) {

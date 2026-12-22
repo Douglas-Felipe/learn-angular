@@ -32,7 +32,7 @@ export class UntrackedDemo {
   protected readonly blockCode = UNTRACKED_BLOCK_CODE;
   protected readonly keyLine = UNTRACKED_KEY_LINE;
 
-  private readonly currentUser = signal<string>(UNTRACKED_USERS[0]);
+  private readonly currentUser = signal(UNTRACKED_USERS[0]);
   private readonly counter = signal(0);
   private readonly change = signal<UntrackedChange>({ source: null });
 
@@ -82,10 +82,7 @@ export class UntrackedDemo {
 
   protected changeUser(): void {
     this.currentUser.update(
-      (user) =>
-        UNTRACKED_USERS[
-          (UNTRACKED_USERS.findIndex((name) => name === user) + 1) % UNTRACKED_USERS.length
-        ],
+      (user) => UNTRACKED_USERS[(UNTRACKED_USERS.indexOf(user) + 1) % UNTRACKED_USERS.length],
     );
     this.change.set({ source: 'currentUser' });
   }

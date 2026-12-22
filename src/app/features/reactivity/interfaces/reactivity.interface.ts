@@ -1,3 +1,5 @@
+import { DebuggerCodeBlockView } from '../../../shared/components/code-debugger-shell/code-debugger-shell.interface';
+
 export type ShippingOption = 'Padrão' | 'Grátis' | 'Expresso';
 
 /** Valor guardado por cada nó do grafo; `registro` guarda o último total visto pelo effect. */
@@ -89,13 +91,12 @@ export interface ReactivityStep extends ReactivityStepText {
   readonly activeEdges: readonly ReactivityEdgeId[];
 }
 
-export interface ReactivityCodeBlock {
+export interface ReactivityCodeBlock
+  extends Omit<
+    DebuggerCodeBlockView,
+    'isActive' | 'activeClasses' | 'activeTextClass' | 'debugLine'
+  > {
   readonly id: ReactivityNodeId;
-  readonly signature: string;
-  readonly descriptionComment: string;
-  readonly exampleLine: string;
-  readonly closingBrace?: string;
-  readonly omitBraces?: boolean;
 }
 
 export type ReactivityTermId = 'push' | 'pull' | 'lazy' | 'glitchFree';

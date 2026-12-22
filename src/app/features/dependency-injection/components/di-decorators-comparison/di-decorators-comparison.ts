@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { CodeDebuggerShell } from '../../../../shared/components/code-debugger-shell/code-debugger-shell';
 import { TermTooltip } from '../../../../shared/components/term-tooltip/term-tooltip';
 import { DI_GLOSSARY } from '../../data/di-glossary.data';
 import { DI_DECORATOR_CARDS, DI_DECORATOR_COMPARISON_ROWS } from '../../data/di-summary.data';
@@ -6,7 +7,7 @@ import { DI_ACCENT_BADGE_CLASSES } from '../../data/di-visual.config';
 
 @Component({
   selector: 'app-di-decorators-comparison',
-  imports: [TermTooltip],
+  imports: [CodeDebuggerShell, TermTooltip],
   templateUrl: './di-decorators-comparison.html',
   host: {
     class: 'block'

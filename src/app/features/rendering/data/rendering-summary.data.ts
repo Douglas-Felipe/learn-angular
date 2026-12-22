@@ -192,6 +192,16 @@ export const IVY_ACTIVATION_CYCLE_STEPS: readonly IvyActivationStep[] = IVY_FLOW
 export const IVY_ACTIVATION_EXAMPLE_COMPONENT: IvyActivationCodeExample = {
   fileName: 'profile-card.component.ts',
   badge: 'Exemplo de componente • Angular v22',
+  classHeader: `@Component({ selector: 'app-profile-card', template: \`
+  <section>
+    <h3>{{ titulo() }}</h3> <!-- Slot 2: dinâmico (inalterado) -->
+    <p>Cliques: {{ cliques() }}</p> <!-- Slot 4: dinâmico (muda no clique) -->
+    <button (click)="incrementar()">+1</button> <!-- Estático: só em rf & 1 -->
+  </section>
+\`})
+export class ProfileCard {
+  readonly titulo = signal('Perfil do Usuário');
+  readonly cliques = signal(0);`,
   breakpointLabel: 'rf & 2 (Update)',
   caption:
     'Ao clicar em "+1", apenas o Signal cliques() muda — acompanhe nos 5 passos abaixo o que o Ivy executa até o Browser Paint:',

@@ -193,15 +193,13 @@
     [breakpointBadgeClasses]="debuggerTheme().badgeClasses"
     [breakpointDotClass]="debuggerTheme().dotClass"
     [blocks]="debuggerBlocks()"
+    classHeader="&#64;Component(&#123; selector: 'app-profile-card' &#125;) • ɵcmp = ɵɵdefineComponent(...) &#123;"
   >
     <span
       debuggerHeaderActions
       class="rounded border border-ng-border bg-ng-bg px-2.5 py-1 font-mono text-xs font-semibold text-ng-text-muted"
     >
       Modo: {{ mode() === 'initial' ? 'rf & 1 + rf & 2' : 'rf & 2 (Update)' }}
-    </span>
-    <span debuggerClassHeader>
-      &#64;Component(&#123; selector: 'app-profile-card' &#125;) • ɵcmp = ɵɵdefineComponent(...) &#123;
     </span>
   </app-code-debugger-shell>
 

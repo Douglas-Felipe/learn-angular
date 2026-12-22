@@ -93,14 +93,6 @@ export const LAYER_CARD_BASE_CLASS =
 export const ARROW_BASE_CLASS =
   'flex items-center justify-center transition-colors duration-200 ';
 
-export const MODE_BUTTON_BASE_CLASS =
-  'ui-btn rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold ';
-
-export const MODE_BUTTON_STATE_CLASSES: Readonly<Record<'active' | 'idle', string>> = {
-  active: 'border-ng-purple bg-ng-purple/15 text-ng-text ring-1 ring-ng-purple/50',
-  idle: 'border-ng-border bg-ng-bg text-ng-text-muted hover:border-ng-purple/45 hover:text-ng-text',
-};
-
 export const ARROW_CLASSES: Readonly<Record<LayerHighlightState, string>> = {
   active: 'ivy-arrow-active text-ng-purple opacity-100',
   done: 'text-ng-success opacity-85',

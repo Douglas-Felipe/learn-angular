@@ -36,9 +36,11 @@
             {{ mod.title }}
           </h3>
 
-          <code class="block overflow-x-auto rounded-lg border border-ng-border bg-ng-code px-3 py-2 font-mono text-xs text-ng-text">
-            {{ mod.snippet }}
-          </code>
+          <app-code-debugger-shell
+            [ariaLabel]="'Exemplo de ' + mod.badge"
+            fileName="child.component.ts"
+            [code]="mod.snippet"
+          />
 
           <p class="text-xs leading-[1.65] text-ng-text-muted">
             {{ mod.howItWorks }}

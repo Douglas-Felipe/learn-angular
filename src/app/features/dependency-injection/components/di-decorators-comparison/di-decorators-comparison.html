@@ -55,7 +55,11 @@
             {{ card.defaultBehavior }}
           </p>
 
-          <pre class="overflow-x-auto rounded-lg border border-ng-border bg-ng-code p-3 font-mono text-xs leading-relaxed text-ng-text-muted"><code>{{ card.codeSnippet }}</code></pre>
+          <app-code-debugger-shell
+            [ariaLabel]="'Exemplo de ' + card.title"
+            [fileName]="card.fileName"
+            [code]="card.codeSnippet"
+          />
 
           <ul class="space-y-1.5 text-xs leading-relaxed text-ng-text-muted">
             @for (bullet of card.bullets; track bullet) {

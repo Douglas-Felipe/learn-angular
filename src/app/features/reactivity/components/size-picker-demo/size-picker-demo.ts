@@ -1,9 +1,6 @@
 import { Component, linkedSignal, signal } from '@angular/core';
 import { CodeDebuggerShell } from '../../../../shared/components/code-debugger-shell/code-debugger-shell';
-import {
-  SCENARIO_BUTTON_BASE_CLASS,
-  SCENARIO_BUTTON_STATE_CLASSES,
-} from '../../data/reactivity-visual.config';
+import { getOptionButtonClass } from '../../../../shared/utils/stepper-classes.util';
 import { SHOP_PRODUCTS, SIZE_LINKED_CODE, SIZE_SIGNAL_CODE } from '../../data/signals-guide.data';
 import { ShopProduct } from '../../interfaces/reactivity-guide.interface';
 
@@ -15,6 +12,7 @@ import { ShopProduct } from '../../interfaces/reactivity-guide.interface';
 })
 export class SizePickerDemo {
   protected readonly products = SHOP_PRODUCTS;
+  protected readonly buttonClass = getOptionButtonClass;
   protected readonly product = signal(SHOP_PRODUCTS[0]);
 
   protected readonly panels = [
@@ -35,8 +33,4 @@ export class SizePickerDemo {
       }),
     },
   ];
-
-  protected buttonClass(isActive: boolean): string {
-    return SCENARIO_BUTTON_BASE_CLASS + SCENARIO_BUTTON_STATE_CLASSES[isActive ? 'active' : 'idle'];
-  }
 }

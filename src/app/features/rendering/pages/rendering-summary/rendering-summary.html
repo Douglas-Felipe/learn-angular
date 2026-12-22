@@ -263,6 +263,7 @@
       [breakpointBadgeClasses]="activationExampleTheme.badgeClasses"
       [breakpointDotClass]="activationExampleTheme.dotClass"
       [blocks]="activationExampleBlocks"
+      [classHeader]="activationExample.classHeader"
     >
       <span
         debuggerHeaderActions
@@ -270,45 +271,6 @@
       >
         {{ activationExample.badge }}
       </span>
-
-      <ng-container debuggerClassHeader>
-        <div>
-          <span class="text-ng-secondary">&#64;Component</span>(&#123;
-          selector: <span class="text-ng-success">'app-profile-card'</span>,
-          template: <span class="text-ng-success">`</span>
-        </div>
-        <div class="pl-4">
-          <span class="text-ng-info">&lt;section&gt;</span>
-        </div>
-        <div class="pl-8 whitespace-nowrap">
-          <span class="text-ng-info">&lt;h3&gt;</span><span class="text-ng-warning" ngNonBindable>{{ titulo() }}</span><span class="text-ng-info">&lt;/h3&gt;</span>
-          <span class="text-xs text-ng-text-subtle"> &lt;!-- Slot 2: dinâmico (inalterado) --&gt;</span>
-        </div>
-        <div class="pl-8 whitespace-nowrap">
-          <span class="text-ng-info">&lt;p&gt;</span>Cliques: <span class="text-ng-warning" ngNonBindable>{{ cliques() }}</span><span class="text-ng-info">&lt;/p&gt;</span>
-          <span class="text-xs text-ng-text-subtle"> &lt;!-- Slot 4: dinâmico (muda no clique) --&gt;</span>
-        </div>
-        <div class="pl-8 whitespace-nowrap">
-          <span class="text-ng-info">&lt;button</span> (click)=<span class="text-ng-success">"incrementar()"</span><span class="text-ng-info">&gt;</span>+1<span class="text-ng-info">&lt;/button&gt;</span>
-          <span class="text-xs text-ng-text-subtle"> &lt;!-- Estático: só em rf &amp; 1 --&gt;</span>
-        </div>
-        <div class="pl-4">
-          <span class="text-ng-info">&lt;/section&gt;</span>
-        </div>
-        <div><span class="text-ng-success">`</span>&#125;)</div>
-        <div class="pt-1">
-          <span class="text-ng-secondary">export class</span>
-          <span class="text-ng-info"> ProfileCard</span> &#123;
-        </div>
-        <div class="pl-4">
-          <span class="text-ng-secondary">readonly</span> titulo =
-          <span class="text-ng-info">signal</span>(<span class="text-ng-success">'Perfil do Usuário'</span>);
-        </div>
-        <div class="pl-4">
-          <span class="text-ng-secondary">readonly</span> cliques =
-          <span class="text-ng-info">signal</span>(<span class="text-ng-warning">0</span>);
-        </div>
-      </ng-container>
     </app-code-debugger-shell>
 
     <div

@@ -54,6 +54,7 @@ export const DI_DECORATOR_CARDS: readonly DiDecoratorComparisonCard[] = [
     subtitle: 'Semântica explícita e auto-provided por padrão',
     ivyInstruction: "ɵɵdefineService({ token, factory }) → ɵprov.providedIn = 'root'",
     defaultBehavior: 'Sem argumentos, já fica disponível no root (providedIn: "root") e é tree-shakable.',
+    fileName: 'logger.service.ts',
     codeSnippet: `@Service()
 export class LoggerService {
   log(msg: string) { /* ... */ }
@@ -81,6 +82,7 @@ export class CustomLoggerService { }`,
     subtitle: 'Decorator tradicional desde as primeiras versões',
     ivyInstruction: 'ɵɵdefineInjectable({ token, providedIn: ... | null, factory })',
     defaultBehavior: 'Sem argumentos, providedIn fica null — NÃO é provido automaticamente!',
+    fileName: 'auth.service.ts',
     codeSnippet: `@Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -140,6 +142,11 @@ export const DI_DECORATOR_COMPARISON_ROWS: readonly DiDecoratorComparisonRow[] =
 export const DI_MODERN_PATTERNS_EXAMPLE: DiModernPatternsExample = {
   fileName: 'checkout.component.ts',
   badge: 'Angular Moderno • inject()',
+  classHeader: `export const API_URL = new InjectionToken<string>('API_URL');
+
+@Component({ selector: 'app-checkout' })
+export class CheckoutComponent {
+  private readonly injector = inject(Injector);`,
   breakpointLabel: 'Injection Context',
   caption:
     'No Angular moderno, inject() substitui a injeção por parâmetros do constructor: preserva inferência de tipo, funciona em funções utilitárias reutilizáveis e suporta injectAsync() (v22).',
@@ -200,7 +207,10 @@ export const DI_PROVIDER_TYPE_CARDS: readonly DiProviderTypeCard[] = [
     id: 'useClass',
     badge: 'useClass',
     title: 'Trocar a implementação',
-    snippet: '{ provide: LoggerService, useClass: JsonLoggerService }',
+    snippet: `{
+  provide: LoggerService,
+  useClass: JsonLoggerService,
+}`,
     description:
       'Quando alguém pedir LoggerService, o Injector instancia JsonLoggerService. Muito usado para polimorfismo e mocks tipados em testes.',
     useCase: 'Substituir um serviço padrão por outro adaptado ao módulo/rota.',
@@ -210,7 +220,10 @@ export const DI_PROVIDER_TYPE_CARDS: readonly DiProviderTypeCard[] = [
     id: 'useValue',
     badge: 'useValue',
     title: 'Entregar valor pronto',
-    snippet: "{ provide: API_URL, useValue: 'https://api.angular.dev' }",
+    snippet: `{
+  provide: API_URL,
+  useValue: 'https://api.angular.dev',
+}`,
     description:
       'Associa diretamente um objeto, string, função ou constante a um InjectionToken sem que o Angular instancie nenhuma classe.',
     useCase: 'URLs de ambiente, feature flags e configurações estáticas.',
@@ -220,7 +233,13 @@ export const DI_PROVIDER_TYPE_CARDS: readonly DiProviderTypeCard[] = [
     id: 'useFactory',
     badge: 'useFactory',
     title: 'Construir dinamicamente',
-    snippet: '{ provide: StorageService, useFactory: () => (isBrowser ? new LocalStorage() : new MemoryStorage()) }',
+    snippet: `{
+  provide: StorageService,
+  useFactory: () =>
+    isBrowser
+      ? new LocalStorage()
+      : new MemoryStorage(),
+}`,
     description:
       'Executa uma função fábrica em runtime no momento da resolução. Dentro da factory, você pode inclusive chamar inject() para ler outras dependências.',
     useCase: 'Decidir a instância conforme plataforma (SSR vs Browser) ou flags em runtime.',
@@ -230,7 +249,10 @@ export const DI_PROVIDER_TYPE_CARDS: readonly DiProviderTypeCard[] = [
     id: 'useExisting',
     badge: 'useExisting',
     title: 'Criar apelido (alias)',
-    snippet: '{ provide: MinimalLogger, useExisting: FullLoggerService }',
+    snippet: `{
+  provide: MinimalLogger,
+  useExisting: FullLoggerService,
+}`,
     description:
       'Não cria segunda instância: aponta o token MinimalLogger para a MESMA instância já gerenciada de FullLoggerService (ao contrário de useClass).',
     useCase: 'Expor interface enxuta/restrita reaproveitando o mesmo singleton.',

@@ -39,7 +39,7 @@ usuario.update((u) => {
   return u; // o mesmo objeto
 });`,
         verdict:
-          'Os pontos mudaram dentro do signal, mas a tela não foi avisada e mostra o valor antigo. Trocar o equal não resolve, porque o antes e o depois são o mesmo objeto.',
+          'Os pontos mudaram dentro do signal, mas a tela não foi avisada e mostra o valor antigo. Um equal que compara os campos não resolve, porque o antes e o depois são o mesmo objeto. Crie um objeto novo.',
       },
       {
         kind: 'fixed',

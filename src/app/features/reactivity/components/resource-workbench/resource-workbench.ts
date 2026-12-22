@@ -1,5 +1,6 @@
 import { Component, computed, resource, signal } from '@angular/core';
 import { CodeDebuggerShell } from '../../../../shared/components/code-debugger-shell/code-debugger-shell';
+import { getOptionButtonClass } from '../../../../shared/utils/stepper-classes.util';
 import {
   EDITED_USER,
   RESOURCE_CLASS_CODE,
@@ -10,11 +11,7 @@ import {
   RESOURCE_VISIBLE_REQUESTS,
 } from '../../data/resource-demo.data';
 import { RESOURCE_OUTCOME_CLASSES } from '../../data/resource-demo-visual.config';
-import {
-  ACCENT_THEME,
-  SCENARIO_BUTTON_BASE_CLASS,
-  SCENARIO_BUTTON_STATE_CLASSES,
-} from '../../data/reactivity-visual.config';
+import { ACCENT_THEME } from '../../data/reactivity-visual.config';
 import {
   DemoUser,
   ResourceRequest,
@@ -54,8 +51,7 @@ export class ResourceWorkbench {
   }
 
   protected optionClass(userId: string | undefined): string {
-    const state = this.userId() === userId ? 'active' : 'idle';
-    return SCENARIO_BUTTON_BASE_CLASS + SCENARIO_BUTTON_STATE_CLASSES[state];
+    return getOptionButtonClass(this.userId() === userId);
   }
 
   private async loadUser(userId: string, abortSignal: AbortSignal): Promise<DemoUser> {

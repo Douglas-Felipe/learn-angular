@@ -39,14 +39,6 @@ export const EDGE_FLOW_CLASSES: Readonly<Record<ReactivityFlow, string>> = {
   none: 'stroke-ng-text-subtle opacity-40',
 };
 
-export const SCENARIO_BUTTON_BASE_CLASS =
-  'ui-btn rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold ';
-
-export const SCENARIO_BUTTON_STATE_CLASSES: Readonly<Record<'active' | 'idle', string>> = {
-  active: 'border-ng-purple bg-ng-purple/15 text-ng-text ring-1 ring-ng-purple/50',
-  idle: 'border-ng-border bg-ng-bg text-ng-text-muted hover:border-ng-purple/45 hover:text-ng-text',
-};
-
 export const ACCENT_THEME: Readonly<
   Record<
     ReactivityAccentTone,

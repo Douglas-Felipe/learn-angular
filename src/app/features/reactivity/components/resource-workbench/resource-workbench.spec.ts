@@ -77,6 +77,7 @@ describe('ResourceWorkbench', () => {
 
     expect(text('status')).toBe('reloading');
     expect(text('value')).toContain('Ana Souza');
+    expect(text('explanation')).toContain('Se já havia um valor');
 
     await advance(FAKE_API_DELAY_MS);
     expect(text('status')).toBe('resolved');
@@ -91,6 +92,15 @@ describe('ResourceWorkbench', () => {
     expect(text('value')).toContain('Não deu para carregar');
     expect(requests()).toEqual(['#1 zeca falhou']);
     expect(isDisabled('edit')).toBe(true);
+
+    await click('[data-testid="resource-reload-btn"]');
+    expect(text('status')).toBe('reloading');
+    expect(text('value')).toContain('Carregando');
+    expect(text('value')).not.toContain('Não deu para carregar');
+
+    await advance(FAKE_API_DELAY_MS);
+    expect(text('status')).toBe('error');
+    expect(text('value')).toContain('Não deu para carregar');
 
     await click('[data-user="ana"]');
     await advance(FAKE_API_DELAY_MS);
