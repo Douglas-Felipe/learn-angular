@@ -31,7 +31,7 @@
     </p>
   </header>
 
-  <section aria-label="Cenários e passos" class="ng-card ui-card-stage space-y-4 p-5">
+  <section aria-label="Cenários e passos" class="ng-card ui-card-stage space-y-4">
     <div class="space-y-3 border-b border-ng-border/80 pb-4">
       <div role="group" aria-label="Cenários" class="flex flex-wrap gap-2">
         @for (option of scenarios; track option.id) {
@@ -103,7 +103,7 @@
       }
     </div>
 
-    <div aria-live="polite" class="space-y-2 rounded-xl border border-ng-border bg-ng-bg p-5">
+    <div aria-live="polite" class="space-y-2 rounded-xl border border-ng-border bg-ng-bg p-4 sm:p-5">
       <div class="flex flex-wrap items-center gap-2.5">
         <span
           data-testid="step-phase"
@@ -123,7 +123,7 @@
     </div>
   </section>
 
-  <section aria-label="Grafo de reatividade" class="ng-card ui-card-stage space-y-3 p-5">
+  <section aria-label="Grafo de reatividade" class="ng-card ui-card-stage space-y-3">
     <app-reactivity-graph [step]="currentStep()" />
     <p class="text-xs leading-[1.65] text-ng-text-muted">
       <strong class="text-ng-text">v1</strong> é a versão do valor e

@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 
 @Component({
   imports: [],
@@ -11,6 +11,8 @@ export class Header {
 
   readonly pageTitle = input<string>();
   readonly docsUrl = input<string>();
+  readonly isMenuOpen = input(false);
+  readonly menuOpened = output<void>();
 
   protected readonly isDarkMode = signal(true);
 

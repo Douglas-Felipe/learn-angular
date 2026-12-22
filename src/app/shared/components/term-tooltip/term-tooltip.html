@@ -1,5 +1,5 @@
 <span
-  class="relative inline-flex items-center align-baseline"
+  class="inline-flex items-center align-baseline sm:relative"
   (mouseenter)="openHover()"
   (mouseleave)="closeHover()"
 >
@@ -22,7 +22,10 @@
       [id]="tooltipId"
       role="tooltip"
       data-testid="term-tooltip-popover"
-      class="absolute bottom-full left-1/2 z-30 mb-2 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-ng-purple/45 bg-ng-surface p-3 text-left shadow-xl sm:left-0 sm:translate-x-0"
+      [class]="
+        'absolute inset-x-4 z-30 mb-8 self-end rounded-xl border border-ng-purple/45 bg-ng-surface p-3 text-left shadow-xl sm:bottom-full sm:mb-2 sm:w-72 xl:left-0 ' +
+        (isAlignedEnd() ? 'sm:right-0 sm:left-auto' : 'sm:left-0')
+      "
     >
       <p class="font-mono text-[11px] font-bold text-ng-text">
         {{ title() }}

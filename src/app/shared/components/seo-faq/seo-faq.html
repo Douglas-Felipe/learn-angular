@@ -9,7 +9,7 @@
 
   <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
     @for (item of items(); track item.question) {
-      <article class="ng-card space-y-2 p-5">
+      <article class="ng-card space-y-2">
         <h3 class="display-title text-base font-semibold text-ng-text">{{ item.question }}</h3>
         <p class="text-sm leading-[1.65] text-ng-text-muted">{{ item.answer }}</p>
       </article>

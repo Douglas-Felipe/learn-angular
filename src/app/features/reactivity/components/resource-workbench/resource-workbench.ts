@@ -24,6 +24,7 @@ import { fetchDemoUser } from '../../utils/fake-user-api.util';
   imports: [CodeDebuggerShell],
   selector: 'app-resource-workbench',
   templateUrl: './resource-workbench.html',
+  host: { class: 'block' },
 })
 export class ResourceWorkbench {
   protected readonly options = RESOURCE_USER_OPTIONS;

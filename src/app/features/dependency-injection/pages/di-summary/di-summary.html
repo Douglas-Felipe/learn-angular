@@ -46,7 +46,7 @@
       @for (pillar of pillars; track pillar.id) {
         <article
           [attr.data-testid]="'di-pillar-' + pillar.id"
-          class="ng-card ui-item-card flex flex-col justify-between space-y-3 p-5"
+          class="ng-card ui-item-card flex flex-col justify-between space-y-3"
         >
           <div class="space-y-2.5">
             <span
@@ -99,7 +99,7 @@
   <app-di-decorators-comparison />
 
   <!-- Seção 3: Principais formas de injetar no Angular Moderno -->
-  <section aria-labelledby="di-modern-inject-heading" class="ng-card ui-card-stage space-y-5 p-6">
+  <section aria-labelledby="di-modern-inject-heading" class="ng-card ui-card-stage space-y-5 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="space-y-1">
         <span class="inline-flex items-center rounded border border-ng-purple/35 bg-ng-purple/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-purple">
@@ -141,7 +141,7 @@
   </section>
 
   <!-- Seção 4: O que são Providers & Onde provê-los -->
-  <section aria-labelledby="di-providers-heading" class="ng-card ui-card-stage space-y-5 p-6">
+  <section aria-labelledby="di-providers-heading" class="ng-card ui-card-stage space-y-5 sm:p-6">
     <div class="space-y-1">
       <span class="inline-flex items-center rounded border border-ng-info/35 bg-ng-info/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-info">
         4. Providers &amp; Escopos
@@ -186,7 +186,7 @@
     </div>
 
     <div class="overflow-x-auto rounded-xl border border-ng-border">
-      <table class="w-full border-collapse text-left text-xs">
+      <table class="ui-compare-table w-full border-collapse text-left text-xs">
         <thead class="bg-ng-bg font-mono text-[11px] text-ng-text-subtle">
           <tr class="border-b border-ng-border">
             <th scope="col" class="px-4 py-3 font-semibold text-ng-text">Onde declarar</th>
@@ -199,7 +199,7 @@
         <tbody class="divide-y divide-ng-border bg-ng-surface text-ng-text-muted">
           @for (scope of providerScopes; track scope.id) {
             <tr>
-              <td class="whitespace-nowrap px-4 py-3 font-mono font-bold text-ng-text">{{ scope.where }}</td>
+              <td class="px-4 py-3 font-mono font-bold text-ng-text">{{ scope.where }}</td>
               <td class="px-4 py-3">{{ scope.injector }}</td>
               <td class="px-4 py-3">{{ scope.lifetime }}</td>
               <td class="px-4 py-3">{{ scope.treeShakable }}</td>
@@ -218,7 +218,7 @@
   <section
     aria-labelledby="di-curiosity-heading"
     data-testid="di-component-injection-curiosity"
-    class="ng-card space-y-4 border-ng-warning/40 bg-ng-warning/5 p-6"
+    class="ng-card space-y-4 border-ng-warning/40 bg-ng-warning/5 sm:p-6"
   >
     <div class="space-y-2">
       <span class="inline-flex items-center rounded border border-ng-warning/45 bg-ng-warning/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-warning">
@@ -262,7 +262,7 @@
     <a
       [routerLink]="labCta.route"
       data-testid="cta-di-tree"
-      class="ng-card ng-card-interactive ui-item-card group block space-y-2.5 p-6"
+      class="ng-card ng-card-interactive ui-item-card group block space-y-2.5 sm:p-6"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="rounded border border-ng-purple/35 bg-ng-purple/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-ng-purple">

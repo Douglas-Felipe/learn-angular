@@ -11,7 +11,7 @@
     </p>
   </header>
 
-  <section aria-labelledby="flow-title" class="ng-card ui-card-stage space-y-4 p-6">
+  <section aria-labelledby="flow-title" class="ng-card ui-card-stage space-y-4 sm:p-6">
     <h2 id="flow-title" class="display-title text-xl font-bold text-ng-text">
       O caminho de uma mudança
     </h2>
@@ -31,7 +31,7 @@
     </h2>
     <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       @for (concept of concepts; track concept.name) {
-        <article class="ng-card ui-item-card flex flex-col gap-3 p-5">
+        <article class="ng-card ui-item-card flex flex-col gap-3">
           <h3>
             <code
               [class]="
@@ -60,7 +60,7 @@
     </div>
   </section>
 
-  <section aria-labelledby="choices-title" class="ng-card ui-card-stage space-y-4 p-6">
+  <section aria-labelledby="choices-title" class="ng-card ui-card-stage space-y-4 sm:p-6">
     <h2 id="choices-title" class="display-title text-xl font-bold text-ng-text">Qual usar?</h2>
     <div class="overflow-x-auto">
       <table class="w-full min-w-[520px] text-left text-sm">

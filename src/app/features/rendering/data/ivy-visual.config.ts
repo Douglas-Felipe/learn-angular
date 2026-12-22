@@ -88,7 +88,7 @@ export const LAYER_CARD_CLASSES: Readonly<
 };
 
 export const LAYER_CARD_BASE_CLASS =
-  'ng-card flex flex-col justify-between space-y-4 p-5 transition-colors duration-200 ';
+  'ng-card flex flex-col justify-between space-y-4 transition-colors duration-200 ';
 
 export const ARROW_BASE_CLASS =
   'flex items-center justify-center transition-colors duration-200 ';

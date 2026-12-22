@@ -1,4 +1,4 @@
-<section aria-labelledby="filter-title" class="ng-card ui-card-stage space-y-4 p-5">
+<section aria-labelledby="filter-title" class="ng-card ui-card-stage space-y-4">
   <div class="space-y-1">
     <h2 id="filter-title" class="text-lg font-bold text-ng-text sm:text-xl">
       <code>signal</code> + <code>computed</code>: filtrar uma lista
@@ -18,7 +18,7 @@
           data-testid="filter-input"
           placeholder="Digite camiseta ou branco"
           (input)="search.set(field.value)"
-          class="w-full rounded-lg border border-ng-border bg-ng-surface px-3 py-2 text-sm font-normal text-ng-text focus-visible:outline-2 focus-visible:outline-ng-purple"
+          class="w-full rounded-lg border border-ng-border bg-ng-surface px-3 py-2 text-base font-normal sm:text-sm text-ng-text focus-visible:outline-2 focus-visible:outline-ng-purple"
         />
       </label>
       <p aria-live="polite" data-testid="filter-count" class="text-xs text-ng-text-muted">

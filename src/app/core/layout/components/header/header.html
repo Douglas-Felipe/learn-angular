@@ -1,15 +1,35 @@
-<header class="ng-glass-header relative flex h-16 shrink-0 items-center justify-between gap-4 px-6 md:px-8">
+<header class="ng-glass-header relative flex h-16 shrink-0 items-center justify-between gap-3 px-4 sm:px-6 md:px-8">
   <div class="ng-gradient-bar pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-90"></div>
 
   <div class="flex min-w-0 items-center gap-2.5">
-    <span class="font-mono text-xs font-medium text-ng-text-subtle">Docs</span>
-    <span class="font-mono text-xs text-ng-text-subtle/50" aria-hidden="true">/</span>
+    <button
+      type="button"
+      data-menu-open
+      data-testid="menu-open"
+      aria-label="Abrir menu de navegação"
+      [attr.aria-expanded]="isMenuOpen()"
+      (click)="menuOpened.emit()"
+      class="ui-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-ng-border bg-ng-surface text-ng-text-muted hover:border-ng-purple/60 hover:bg-ng-surface-hover hover:text-ng-text xl:hidden"
+    >
+      <svg
+        class="h-4 w-4"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        aria-hidden="true"
+      >
+        <path stroke-linecap="round" d="M3 5.5h14M3 10h14M3 14.5h14" />
+      </svg>
+    </button>
+    <span class="hidden font-mono text-xs font-medium text-ng-text-subtle sm:inline">Docs</span>
+    <span class="hidden font-mono text-xs text-ng-text-subtle/50 sm:inline" aria-hidden="true">/</span>
     <p data-testid="header-title" class="display-title truncate text-base font-semibold text-ng-text">
       {{ pageTitle() }}
     </p>
   </div>
 
-  <div class="flex items-center gap-2.5">
+  <div class="flex shrink-0 items-center gap-2.5">
     <!-- Theme Toggle (Dark #0F0F11 / Light #FFFFFF) -->
     <button
       type="button"
@@ -17,7 +37,7 @@
       [attr.aria-label]="isDarkMode() ? 'Alternar para modo claro' : 'Alternar para modo escuro'"
       [title]="isDarkMode() ? 'Modo Claro' : 'Modo Escuro'"
       (click)="toggleTheme()"
-      class="ui-btn flex h-9 w-9 items-center justify-center rounded-lg border border-ng-border bg-ng-surface font-mono text-xs font-medium text-ng-text-muted hover:border-ng-purple/60 hover:bg-ng-surface-hover hover:text-ng-text"
+      class="ui-btn flex h-10 w-10 items-center justify-center rounded-lg border border-ng-border bg-ng-surface xl:h-9 xl:w-9 font-mono text-xs font-medium text-ng-text-muted hover:border-ng-purple/60 hover:bg-ng-surface-hover hover:text-ng-text"
     >
       @if (isDarkMode()) {
         <span aria-hidden="true">☀</span>
@@ -33,7 +53,7 @@
       rel="noopener noreferrer"
       aria-label="Documentação oficial do Angular"
       title="Documentação oficial do Angular"
-      class="ui-btn flex h-9 w-9 items-center justify-center rounded-lg border border-ng-border bg-ng-surface font-mono text-sm font-medium text-ng-text-muted hover:border-ng-crimson/60 hover:bg-ng-surface-hover hover:text-ng-text"
+      class="ui-btn flex h-10 w-10 items-center justify-center rounded-lg border border-ng-border bg-ng-surface xl:h-9 xl:w-9 font-mono text-sm font-medium text-ng-text-muted hover:border-ng-crimson/60 hover:bg-ng-surface-hover hover:text-ng-text"
     >
       ?
     </a>

@@ -39,6 +39,11 @@ export class DomTree {
     return HOOK_META[id];
   }
 
+  /** Pontos de quebra para que `ngAfterContentChecked()` caiba em telas estreitas. */
+  protected labelParts(label: string): string[] {
+    return label.split(/(?=Init|Checked)/);
+  }
+
   protected nodeStatus(id: HookId): TreeNodeStatus {
     return this.nodeStatuses()[id];
   }

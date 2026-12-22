@@ -50,6 +50,19 @@ describe('TermTooltip', () => {
     expect(compiled.querySelector('[data-testid="term-tooltip-popover"]')).toBeNull();
   });
 
+  it.each([
+    [100, 'sm:left-0'],
+    [900, 'sm:right-0'],
+  ])('should keep the popover on screen when the term starts at %ipx', (left, expectedClass) => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    vi.spyOn(compiled, 'getBoundingClientRect').mockReturnValue(new DOMRect(left, 0, 50, 20));
+    compiled.querySelector<HTMLElement>('[data-testid="term-tooltip-trigger"]')?.click();
+    fixture.detectChanges();
+
+    const popover = compiled.querySelector('[data-testid="term-tooltip-popover"]');
+    expect(popover?.classList.contains(expectedClass)).toBe(true);
+  });
+
   it('should generate unique tooltip ids across separate instances', () => {
     const secondFixture = TestBed.createComponent(TermTooltip);
     secondFixture.componentRef.setInput('label', 'LView');
@@ -78,7 +91,7 @@ describe('TermTooltip', () => {
 
   it('should support hover, hover+click pinning without closing on mouseleave, blur, and Escape', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const wrapper = compiled.querySelector('span.relative') as HTMLElement;
+    const wrapper = compiled.querySelector('span.inline-flex') as HTMLElement;
     const trigger = compiled.querySelector('[data-testid="term-tooltip-trigger"]') as HTMLButtonElement;
 
     // Hover opens and mouseleave closes when not pinned

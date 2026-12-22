@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, signal } from '@angular/core';
+import { Component, computed, input, model, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   CHANGE_DETECTION_PATHS,
@@ -15,7 +15,13 @@ import { NavItem } from './interfaces/nav-item.interface';
   templateUrl: './sidebar.html',
 })
 export class Sidebar {
-  protected readonly isCollapsed = signal(false);
+  /** Gaveta aberta: só tem efeito visual abaixo de `xl`, onde o menu fica fora da tela. */
+  readonly isOpen = model(false);
+  readonly isDesktop = input(true);
+
+  private readonly collapsePreference = signal(false);
+  /** A gaveta sempre mostra os rótulos, mesmo que o menu tenha sido recolhido no desktop. */
+  protected readonly isCollapsed = computed(() => this.collapsePreference() && this.isDesktop());
   /** Grupos começam abertos; aqui ficam só os que a pessoa fechou. */
   private readonly collapsedGroups = signal<Record<string, boolean>>({});
 
@@ -139,6 +145,6 @@ export class Sidebar {
   }
 
   protected toggleCollapse(): void {
-    this.isCollapsed.update((collapsed) => !collapsed);
+    this.collapsePreference.update((collapsed) => !collapsed);
   }
 }
