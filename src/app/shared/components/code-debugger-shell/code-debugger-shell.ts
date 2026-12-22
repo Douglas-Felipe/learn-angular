@@ -1,7 +1,16 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
+import {
+  CodeLanguage,
+  CodeToken,
+  tokenizeCode,
+  tokenizeCodeLines,
+} from '../../utils/code-tokenizer.util';
+import { CODE_TOKEN_CLASSES } from './code-debugger-shell-visual.config';
 import { DebuggerCodeBlockView } from './code-debugger-shell.interface';
 
 @Component({
+  imports: [NgTemplateOutlet],
   selector: 'app-code-debugger-shell',
   templateUrl: './code-debugger-shell.html',
   host: {
@@ -23,19 +32,36 @@ export class CodeDebuggerShell {
   /** Linha do trecho em destaque, a partir de 1. */
   readonly highlightedLine = input<number>();
 
-  protected readonly language = computed(() => (this.fileName().endsWith('.html') ? 'HTML' : 'TS'));
+  /** Código fixo exibido antes de `blocks`. */
+  readonly classHeader = input<string>('');
 
-  protected readonly codeLines = computed(() =>
-    this.code()
-      ?.split('\n')
-      .map((line, index) => {
-        const commentStart = line.search(/(?<=^|\s)\/\//);
-        const codeEnd = commentStart === -1 ? line.length : commentStart;
-        return {
-          text: line.slice(0, codeEnd),
-          comment: line.slice(codeEnd),
-          isHighlighted: index + 1 === this.highlightedLine(),
-        };
-      }),
+  protected readonly plainClass = CODE_TOKEN_CLASSES.plain;
+
+  private readonly language = computed<CodeLanguage>(() =>
+    this.fileName().endsWith('.html') ? 'html' : 'ts',
   );
+  protected readonly languageLabel = computed(() => this.language().toUpperCase());
+
+  protected readonly headerTokens = computed(() =>
+    tokenizeCode(this.classHeader(), this.language()),
+  );
+
+  protected readonly blockViews = computed(() =>
+    this.blocks().map((block) => ({
+      ...block,
+      signatureTokens: tokenizeCode(block.signature, this.language()),
+      commentTokens: tokenizeCode(block.descriptionComment, this.language()),
+      exampleTokens: tokenizeCode(block.exampleLine, this.language()),
+      closingTokens: tokenizeCode(block.closingBrace ?? '}', this.language()),
+    })),
+  );
+
+  protected readonly codeLines = computed(() => {
+    const code = this.code();
+    return code === undefined ? undefined : tokenizeCodeLines(code, this.language());
+  });
+
+  protected tokenClass(token: CodeToken): string {
+    return CODE_TOKEN_CLASSES[token.kind];
+  }
 }

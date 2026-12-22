@@ -20,13 +20,20 @@ export class CodeDebugger {
   readonly draftText = input.required<string>();
   readonly codeBlocks = input<HookCodeBlock[]>(HOOK_CODE_BLOCKS);
 
-  protected readonly inputLiteral = computed(
+  private readonly inputLiteral = computed(
     () => this.step().memoryText || this.step().domText || this.draftText()
   );
-  protected readonly objectLiteral = computed(
+  private readonly objectLiteral = computed(
     () => this.step().memoryObjectName || this.step().domObjectName || DEFAULT_OBJECT_NAME
   );
-  protected readonly objectRefLiteral = computed(() => this.step().objectRefId ?? 1);
+  private readonly objectRefLiteral = computed(() => this.step().objectRefId ?? 1);
+
+  protected readonly classHeader = computed(
+    () => `@Component({ selector: 'app-card-demo' })
+export class CardDemoComponent {
+  readonly texto = input('${this.inputLiteral()}');
+  readonly usuario = input({ nome: '${this.objectLiteral()}' }); // ref #${this.objectRefLiteral()}`,
+  );
 
   protected readonly blockViews = computed<readonly DebuggerCodeBlockView[]>(() => {
     const currentStep = this.step();

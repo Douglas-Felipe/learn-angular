@@ -129,6 +129,7 @@
       [breakpointBadgeClasses]="modernTheme.badgeClasses"
       [breakpointDotClass]="modernTheme.dotClass"
       [blocks]="modernBlocks"
+      [classHeader]="modernExample.classHeader"
     >
       <span
         debuggerHeaderActions
@@ -136,23 +137,6 @@
       >
         {{ modernExample.badge }}
       </span>
-
-      <ng-container debuggerClassHeader>
-        <div class="pb-1 text-xs text-ng-text-subtle">
-          export const API_URL = new InjectionToken&lt;string&gt;('API_URL');
-        </div>
-        <div>
-          <span class="text-ng-secondary">&#64;Component</span>(&#123; selector:
-          <span class="text-ng-success">'app-checkout'</span> &#125;)
-        </div>
-        <div>
-          <span class="text-ng-secondary">export class</span>
-          <span class="text-ng-info"> CheckoutComponent</span> &#123;
-        </div>
-        <div class="pl-4 text-xs text-ng-text-subtle">
-          private readonly injector = inject(Injector);
-        </div>
-      </ng-container>
     </app-code-debugger-shell>
   </section>
 
@@ -174,7 +158,7 @@
       @for (pType of providerTypes; track pType.id) {
         <article
           [attr.data-testid]="'provider-type-' + pType.id"
-          class="flex flex-col justify-between space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4"
+          class="flex min-w-0 flex-col justify-between space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4"
         >
           <div class="space-y-2">
             <span
@@ -185,9 +169,11 @@
             <h3 class="display-title text-base font-bold text-ng-text">
               {{ pType.title }}
             </h3>
-            <code class="block overflow-x-auto rounded-lg border border-ng-border bg-ng-code px-3 py-2 font-mono text-xs text-ng-text">
-              {{ pType.snippet }}
-            </code>
+            <app-code-debugger-shell
+              [ariaLabel]="'Exemplo de ' + pType.badge"
+              fileName="app.config.ts"
+              [code]="pType.snippet"
+            />
             <p class="text-xs leading-[1.65] text-ng-text-muted">
               {{ pType.description }}
             </p>
@@ -246,7 +232,11 @@
       </p>
     </div>
 
-    <pre class="overflow-x-auto rounded-lg border border-ng-border bg-ng-code p-3.5 font-mono text-xs leading-relaxed text-ng-text-muted"><code>{{ curiosity.snippet }}</code></pre>
+    <app-code-debugger-shell
+      ariaLabel="Exemplo de injeção de um componente pai"
+      fileName="tab-item.component.ts"
+      [code]="curiosity.snippet"
+    />
 
     <div class="space-y-2">
       <div class="font-mono text-xs font-bold text-ng-warning">

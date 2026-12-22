@@ -36,6 +36,7 @@ export interface DiDecoratorComparisonCard {
   readonly subtitle: string;
   readonly ivyInstruction: string;
   readonly defaultBehavior: string;
+  readonly fileName: string;
   readonly codeSnippet: string;
   readonly bullets: readonly string[];
   readonly whenToUse: string;
@@ -52,6 +53,7 @@ export interface DiDecoratorComparisonRow {
 export interface DiModernPatternsExample {
   readonly fileName: string;
   readonly badge: string;
+  readonly classHeader: string;
   readonly breakpointLabel: string;
   readonly caption: string;
 }

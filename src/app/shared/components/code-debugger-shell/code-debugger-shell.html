@@ -1,3 +1,5 @@
+<ng-template #codeTokens let-tokens>@for (token of tokens; track $index) {<span [class]="tokenClass(token)">{{ token.text }}</span>}</ng-template>
+
 <section
   [attr.aria-label]="ariaLabel()"
   class="ng-code-container rounded-2xl border-2 border-indigo-500/20 bg-ng-code dark:border-indigo-500/30"
@@ -15,7 +17,7 @@
         <span
           class="rounded border border-cyan-500/30 bg-cyan-100 px-2 py-0.5 font-mono text-xs font-bold text-cyan-800 dark:border-cyan-400/50 dark:bg-cyan-950/50 dark:text-cyan-300"
         >
-          {{ language() }}
+          {{ languageLabel() }}
         </span>
         <span class="font-mono text-sm font-bold text-ng-text">
           {{ fileName() }}
@@ -46,16 +48,16 @@
     ><code class="block w-max min-w-full">@for (line of lines; track $index) {<span
         [class]="
           'block min-h-[1lh] border-l-4 px-4 ' +
-          (line.isHighlighted ? 'border-ng-purple bg-ng-purple/10 font-bold' : 'border-transparent')
+          ($index + 1 === highlightedLine() ? 'border-ng-purple bg-ng-purple/10 font-bold' : 'border-transparent')
         "
-      ><span class="text-ng-text">{{ line.text }}</span><span class="text-ng-text-subtle">{{ line.comment }}</span></span>}</code></pre>
+      ><ng-container [ngTemplateOutlet]="codeTokens" [ngTemplateOutletContext]="{ $implicit: line }" /></span>}</code></pre>
   } @else {
     <div class="space-y-1 overflow-x-auto p-4 font-mono text-sm leading-relaxed">
-      <div class="px-3 py-1 text-ng-text-subtle">
-        <ng-content select="[debuggerClassHeader]" />
-      </div>
+      @if (classHeader()) {
+        <div data-class-header class="px-3 py-1 whitespace-pre-wrap"><ng-container [ngTemplateOutlet]="codeTokens" [ngTemplateOutletContext]="{ $implicit: headerTokens() }" /></div>
+      }
 
-      @for (block of blocks(); track block.id) {
+      @for (block of blockViews(); track block.id) {
         <div
           [attr.data-phase-block]="block.id"
           [class]="
@@ -70,26 +72,26 @@
             >
               ●
             </span>
-            <span class="text-ng-info">{{ block.signature }}</span>
+            <span><ng-container [ngTemplateOutlet]="codeTokens" [ngTemplateOutletContext]="{ $implicit: block.signatureTokens }" /></span>
             @if (!block.omitBraces) {
-              <span class="text-ng-text-subtle">&#123;</span>
+              <span [class]="plainClass">&#123;</span>
             }
           </div>
-          <div class="pl-8 text-ng-text-subtle">{{ block.descriptionComment }}</div>
-          <div class="pl-8 text-ng-text-muted">{{ block.exampleLine }}</div>
+          <div class="pl-8"><ng-container [ngTemplateOutlet]="codeTokens" [ngTemplateOutletContext]="{ $implicit: block.commentTokens }" /></div>
+          <div class="pl-8"><ng-container [ngTemplateOutlet]="codeTokens" [ngTemplateOutletContext]="{ $implicit: block.exampleTokens }" /></div>
           @if (block.isActive && block.debugLine) {
             <div [class]="'pl-8 text-xs font-semibold ' + block.activeTextClass">
               // [DEBUG] {{ block.debugLine }}
             </div>
           }
           @if (!block.omitBraces) {
-            <div class="pl-5 text-ng-text-subtle">{{ block.closingBrace ?? '}' }}</div>
+            <div class="pl-5"><ng-container [ngTemplateOutlet]="codeTokens" [ngTemplateOutletContext]="{ $implicit: block.closingTokens }" /></div>
           }
         </div>
       }
 
       @if (showClassClosingBrace()) {
-        <div class="px-3 py-1 text-ng-text-subtle">&#125;</div>
+        <div [class]="'px-3 py-1 ' + plainClass">&#125;</div>
       }
     </div>
   }
