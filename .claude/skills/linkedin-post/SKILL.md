@@ -18,7 +18,7 @@ Cada post ensina **uma** ideia de Angular que o laboratório mostra em câmera l
    | Preciso de | Onde está |
    |---|---|
    | Dúvidas reais, ótimas para headline | `faq` em `data/*-seo.data.ts` |
-   | Erros comuns, analogias, cenários | `data/*-summary.data.ts`, `data/*-graph.data.ts`, `data/*-tree.data.ts` |
+   | Erros comuns, analogias, cenários | `data/*.data.ts` do módulo (ex.: `*-guide`, `*-summary`, `*-demo`, `*-tree`); em `life-cycle`, `utils/life-cycle.util.ts` |
    | Definição precisa dos termos | `data/*-glossary.data.ts` |
    | Comportamento comprovado | `utils/*.spec.ts` |
    | Bastidores para storytelling | `git log`, e `git show <hash>` para o detalhe |
@@ -42,6 +42,7 @@ O link do laboratório entra entre a dica e o CTA, como convite para ver a ideia
 | Tipo | Como abrir | Exemplo no projeto |
 |---|---|---|
 | Como resolver | Sintoma que o dev já viu | Como ler um `NG0201` pela árvore de injetores |
+| Solução prática | Situação real e o que fazer nela | O que fazer quando a tela não atualiza após alterar um objeto no signal |
 | Educativo | Erro comum | "Meu `computed` não executa" |
 | Lista | Número + consequência | 3 erros com `OnPush` |
 | Storytelling | Problema real do desenvolvimento | Um commit `fix` em que o laboratório divergia do Angular |
@@ -127,6 +128,6 @@ Qual comportamento dos signals mais te surpreendeu até hoje?
 3. A mídia sugerida: qual tela e qual passo do laboratório capturar em imagem, vídeo curto ou carrossel.
 4. As fontes usadas (arquivo ou URL) e os `[COMPLETAR]` pendentes.
 
-Se o pedido for um **calendário**, entregue uma tabela com 2 a 3 posts por semana (dia, tipo, tema, headline, formato), variando tipo e formato. Escreva os posts completos quando o usuário escolher quais.
+Se o pedido for um **calendário**, entregue uma tabela com 2 a 3 posts por semana (dia, tipo, tema, headline, formato), variando tipo, formato e CTA. Escreva os posts completos quando o usuário escolher quais.
 
 Lembre o usuário de responder aos comentários: isso sustenta a conversa.
