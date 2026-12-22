@@ -67,10 +67,10 @@
         @if (user.hasValue()) {
           <strong class="block text-base text-ng-text">{{ user.value().name }}</strong>
           <span class="block text-ng-text-muted">{{ user.value().role }}</span>
-        } @else if (user.error()) {
-          <strong class="block text-base text-ng-error">Não deu para carregar</strong>
         } @else if (user.isLoading()) {
           <strong class="block text-base text-ng-text-muted">Carregando…</strong>
+        } @else if (user.error()) {
+          <strong class="block text-base text-ng-error">Não deu para carregar</strong>
         } @else {
           <strong class="block text-base text-ng-text-muted">Vazio</strong>
         }

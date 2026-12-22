@@ -38,7 +38,7 @@ export const RESOURCE_STATUSES: readonly ResourceStatusCopy[] = [
     loader: 'buscando…',
     meaning: 'Primeira busca deste usuário',
     explanation:
-      'O usuário mudou e a busca começou sozinha. Experimente escolher outro agora: o pedido atual é cancelado e só o último vale.',
+      'O usuário mudou e a busca começou sozinha. Experimente escolher outra pessoa agora: o pedido atual é cancelado e só o último vale. Com "Ninguém" é diferente: o pedido vai até o fim, mas a resposta é ignorada.',
   },
   {
     status: 'resolved',
@@ -54,7 +54,7 @@ export const RESOURCE_STATUSES: readonly ResourceStatusCopy[] = [
     loader: 'buscando de novo…',
     meaning: 'Buscando o mesmo usuário outra vez',
     explanation:
-      'É o mesmo usuário, só que buscado de novo. O valor antigo continua na tela até a nova resposta chegar.',
+      'É o mesmo usuário, só que buscado de novo. Se já havia um valor, ele continua na tela até a nova resposta chegar.',
   },
   {
     status: 'error',
@@ -101,8 +101,8 @@ usuario = resource({
 
 export const RESOURCE_TEMPLATE_CODE = `@if (usuario.hasValue()) {
   <p>{{ usuario.value().name }}</p>
-} @else if (usuario.error()) {
-  <p>Não deu para carregar.</p>
 } @else if (usuario.isLoading()) {
   <p>Carregando…</p>
+} @else if (usuario.error()) {
+  <p>Não deu para carregar.</p>
 }`;
