@@ -46,7 +46,22 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://learn-angular.dolipe.dev/reactivity</loc>
+    <loc>https://learn-angular.dolipe.dev/reactivity/resumo</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://learn-angular.dolipe.dev/reactivity/signals</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://learn-angular.dolipe.dev/reactivity/effect</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://learn-angular.dolipe.dev/reactivity/resource</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

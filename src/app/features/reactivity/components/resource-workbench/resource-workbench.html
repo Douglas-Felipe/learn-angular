@@ -1,0 +1,159 @@
+<div class="space-y-6">
+  <section aria-label="Laboratório do resource" class="ng-card ui-card-stage space-y-5 p-5">
+    <div class="space-y-3">
+      <h2 class="text-sm font-bold text-ng-text">Escolha um usuário para buscar</h2>
+      <div role="group" aria-label="Usuário" class="flex flex-wrap gap-2">
+        @for (option of options; track option.label) {
+          <button
+            type="button"
+            [attr.data-user]="option.userId ?? 'none'"
+            [attr.aria-pressed]="userId() === option.userId"
+            (click)="userId.set(option.userId)"
+            [class]="optionClass(option.userId)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <button
+          type="button"
+          data-testid="resource-reload-btn"
+          [disabled]="user.status() === 'idle' || user.isLoading()"
+          (click)="user.reload()"
+          class="cyber-button cyber-button-gradient text-xs"
+        >
+          Buscar de novo
+        </button>
+        <button
+          type="button"
+          data-testid="resource-edit-btn"
+          [disabled]="!user.hasValue()"
+          (click)="editLocally()"
+          class="cyber-button cyber-button-gradient text-xs"
+        >
+          Editar só na tela
+        </button>
+      </div>
+    </div>
+
+    <ol class="grid gap-3 font-mono text-xs md:grid-cols-3">
+      <li class="space-y-1 rounded-xl border-2 border-ng-purple bg-ng-purple/10 p-4">
+        <span class="block text-ng-text-subtle">1. O que buscar</span>
+        <span class="block text-ng-purple">userId()</span>
+        <strong data-testid="resource-params" class="block text-base text-ng-text">
+          {{ userId() ?? 'ninguém' }}
+        </strong>
+      </li>
+      <li
+        [class]="
+          'space-y-1 rounded-xl border-2 p-4 transition-colors duration-200 ' + theme().badgeClasses
+        "
+      >
+        <span class="block text-ng-text-subtle">2. A busca</span>
+        <span class="block">loader</span>
+        <strong
+          data-testid="resource-loader"
+          [class]="'block text-base ' + (user.isLoading() ? 'motion-safe:animate-pulse' : '')"
+        >
+          {{ current().loader }}
+        </strong>
+      </li>
+      <li
+        data-testid="resource-value"
+        class="space-y-1 rounded-xl border-2 border-ng-border bg-ng-bg p-4"
+      >
+        <span class="block text-ng-text-subtle">3. O que aparece na tela</span>
+        @if (user.hasValue()) {
+          <strong class="block text-base text-ng-text">{{ user.value().name }}</strong>
+          <span class="block text-ng-text-muted">{{ user.value().role }}</span>
+        } @else if (user.isLoading()) {
+          <strong class="block text-base text-ng-text-muted">Carregando…</strong>
+        } @else if (user.error()) {
+          <strong class="block text-base text-ng-error">Não deu para carregar</strong>
+        } @else {
+          <strong class="block text-base text-ng-text-muted">Vazio</strong>
+        }
+      </li>
+    </ol>
+
+    <div aria-live="polite" class="space-y-2 rounded-xl border border-ng-border bg-ng-bg p-5">
+      <span
+        data-testid="resource-status"
+        [class]="
+          'inline-block rounded border px-2.5 py-0.5 font-mono text-xs font-bold ' +
+          theme().badgeClasses
+        "
+        >{{ current().status }}</span
+      >
+      <p data-testid="resource-explanation" class="text-sm leading-[1.65] text-ng-text sm:text-base">
+        {{ current().explanation }}
+      </p>
+    </div>
+
+    <div class="grid gap-5 lg:grid-cols-2">
+      <div class="space-y-2">
+        <h2 class="text-sm font-bold text-ng-text">Os seis estados possíveis</h2>
+        <ul class="space-y-1.5 text-sm">
+          @for (item of statuses; track item.status) {
+            <li
+              [attr.data-status]="item.status"
+              [attr.aria-current]="item === current() ? 'true' : null"
+              [class]="
+                'flex flex-wrap gap-x-3 rounded-lg border px-3 py-1.5 ' +
+                (item === current() ? theme().badgeClasses : 'border-ng-border text-ng-text-muted')
+              "
+            >
+              <code class="w-20 font-bold">{{ item.status }}</code>
+              <span>{{ item.meaning }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+      <div class="space-y-2">
+        <h2 class="text-sm font-bold text-ng-text">Últimos pedidos ao servidor</h2>
+        <ol class="space-y-1.5 font-mono text-xs">
+          @for (request of requests(); track request.id) {
+            <li
+              data-testid="resource-request"
+              class="ui-item-card flex justify-between gap-3 rounded-lg border border-ng-border px-3 py-2"
+            >
+              <span class="text-ng-text">#{{ request.id }} {{ request.userId }}</span>
+              <span [class]="outcomeClasses[request.outcome]">{{
+                outcomeLabels[request.outcome]
+              }}</span>
+            </li>
+          } @empty {
+            <li class="text-ng-text-muted">Nenhum pedido ainda.</li>
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="resource-code-title" class="ng-card ui-card-stage space-y-4 p-5">
+    <h2 id="resource-code-title" class="text-lg font-bold text-ng-text">Como fica no código</h2>
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div class="min-w-0 space-y-2">
+        <h3 class="text-sm font-semibold text-ng-text-muted">Na classe</h3>
+        <app-code-debugger-shell
+          ariaLabel="resource na classe, código"
+          fileName="perfil.ts"
+          [code]="classCode"
+        />
+      </div>
+      <div class="min-w-0 space-y-2">
+        <h3 class="text-sm font-semibold text-ng-text-muted">No template</h3>
+        <app-code-debugger-shell
+          ariaLabel="resource no template, código"
+          fileName="perfil.html"
+          [code]="templateCode"
+        />
+      </div>
+    </div>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text-muted">
+      <strong class="text-ng-text">Use para ler dados, não para salvar.</strong> Como um pedido pode
+      ser cancelado no meio do caminho, um salvamento feito aqui poderia se perder.
+    </p>
+  </section>
+</div>

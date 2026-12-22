@@ -1,0 +1,44 @@
+<div class="mx-auto max-w-6xl space-y-6 pb-10">
+  <header class="space-y-2 border-b border-ng-border pb-5">
+    <h1
+      class="display-title text-balance text-2xl font-black tracking-tight text-ng-text sm:text-3xl"
+    >
+      <span class="ng-gradient-text">effect</span>: quando um valor muda, faça algo
+    </h1>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text sm:text-base">
+      O <code>effect</code> roda uma vez no início e de novo sempre que muda um signal que ele leu.
+      Ele serve para levar uma mudança <strong>para fora dos signals</strong>: salvar no navegador,
+      registrar um log, atualizar um gráfico.
+    </p>
+  </header>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <section class="space-y-2 rounded-xl border border-ng-success/40 bg-ng-success/10 p-5">
+      <h2 class="font-bold text-ng-success">✓ Use quando</h2>
+      <p class="text-sm leading-[1.65] text-ng-text">
+        o destino não conhece signals: <code>localStorage</code>, título da aba, gráficos e mapas de
+        outras bibliotecas, métricas.
+      </p>
+    </section>
+    <section class="space-y-2 rounded-xl border border-ng-error/40 bg-ng-error/10 p-5">
+      <h2 class="font-bold text-ng-error">✗ Não use quando</h2>
+      <p class="text-sm leading-[1.65] text-ng-text">
+        o destino é outro signal. Para calcular, use <code>computed</code>. Para calcular e deixar
+        trocar, <code>linkedSignal</code>. Para buscar dados, <code>resource</code>.
+      </p>
+    </section>
+  </div>
+
+  <app-draft-demo />
+  <app-code-cases
+    heading="Usos do dia a dia"
+    intro="Em todos, a mudança sai dos signals e vai para outro lugar."
+    [cases]="dailyCases"
+  />
+  <app-untracked-demo />
+  <app-code-cases
+    heading="Confusões comuns"
+    intro="Quase todo problema com effect é um destes."
+    [cases]="mistakes"
+  />
+</div>

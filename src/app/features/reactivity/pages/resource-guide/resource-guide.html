@@ -1,0 +1,28 @@
+<div class="mx-auto max-w-6xl space-y-6 pb-10">
+  <header class="space-y-2 border-b border-ng-border pb-5">
+    <h1
+      class="display-title text-balance text-2xl font-black tracking-tight text-ng-text sm:text-3xl"
+    >
+      <span class="ng-gradient-text">resource</span>: signals para dados que demoram a chegar
+    </h1>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text sm:text-base">
+      Um signal comum entrega o valor na hora. Já os dados de um servidor demoram, podem falhar e
+      podem chegar fora de ordem. O <code>resource</code> cuida disso: você diz
+      <strong>o que buscar</strong> e <strong>como buscar</strong>, e ele entrega o resultado em
+      signals que a tela lê normalmente.
+    </p>
+  </header>
+
+  <app-resource-workbench />
+  <app-race-demo />
+  <app-code-cases
+    heading="Usos do dia a dia"
+    intro="Os mesmos três passos em situações comuns: o que buscar, como buscar e o que mostrar."
+    [cases]="dailyCases"
+  />
+  <app-code-cases
+    heading="Confusões comuns"
+    intro="Detalhes que passam despercebidos até alguém abrir a tela com internet lenta."
+    [cases]="mistakes"
+  />
+</div>

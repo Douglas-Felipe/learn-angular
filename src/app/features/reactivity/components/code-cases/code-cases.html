@@ -1,0 +1,47 @@
+<section [attr.aria-label]="heading()" class="ng-card ui-card-stage space-y-4 p-5">
+  <div class="space-y-1">
+    <h2 class="text-lg font-bold text-ng-text sm:text-xl">{{ heading() }}</h2>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text-muted">{{ intro() }}</p>
+  </div>
+  <div class="grid gap-4 lg:grid-cols-2">
+    @for (item of cases(); track item.title) {
+      <article
+        data-testid="code-case"
+        class="min-w-0 space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4"
+      >
+        <h3 class="text-sm font-bold text-ng-text">{{ item.title }}</h3>
+        <p class="text-sm leading-[1.65] text-ng-text-muted">{{ item.description }}</p>
+        @if (item.wrong) {
+          <app-code-debugger-shell
+            [ariaLabel]="item.title + ', código a evitar'"
+            [fileName]="item.fileName"
+            [code]="item.wrong"
+          >
+            <span
+              debuggerHeaderActions
+              class="rounded border border-ng-error/40 bg-ng-error/15 px-2 py-0.5 text-xs font-bold text-ng-error"
+              >✗ Evite</span
+            >
+          </app-code-debugger-shell>
+          <app-code-debugger-shell
+            [ariaLabel]="item.title + ', código recomendado'"
+            [fileName]="item.fileName"
+            [code]="item.right"
+          >
+            <span
+              debuggerHeaderActions
+              class="rounded border border-ng-success/40 bg-ng-success/15 px-2 py-0.5 text-xs font-bold text-ng-success"
+              >✓ Prefira</span
+            >
+          </app-code-debugger-shell>
+        } @else {
+          <app-code-debugger-shell
+            [ariaLabel]="item.title + ', código'"
+            [fileName]="item.fileName"
+            [code]="item.right"
+          />
+        }
+      </article>
+    }
+  </div>
+</section>

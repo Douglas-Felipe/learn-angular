@@ -1,10 +1,8 @@
-<div class="mx-auto max-w-6xl space-y-6 pb-10">
-  <header class="space-y-2 border-b border-ng-border pb-5">
-    <h1
-      class="display-title text-balance text-2xl font-black tracking-tight text-ng-text sm:text-3xl"
-    >
-      Como funciona o <span class="ng-gradient-text">Grafo de Reatividade</span> do Angular
-    </h1>
+<div class="space-y-6">
+  <header class="space-y-2 border-b border-ng-border pb-5 pt-4">
+    <h2 class="display-title text-balance text-xl font-black text-ng-text sm:text-2xl">
+      Por dentro: o <span class="ng-gradient-text">Grafo de Reatividade</span>
+    </h2>
     <p class="max-w-3xl text-sm leading-[1.65] text-ng-text sm:text-base">
       Um carrinho de compras feito com signals. Cada escrita percorre o grafo em duas fases: um
       <app-term-tooltip
@@ -115,9 +113,9 @@
         >
           {{ copy().phase }}
         </span>
-        <h2 data-testid="step-title" class="font-mono text-sm font-bold text-ng-text">
+        <h3 data-testid="step-title" class="font-mono text-sm font-bold text-ng-text">
           {{ currentStep().title }}
-        </h2>
+        </h3>
       </div>
       <p data-testid="step-explanation" class="text-sm leading-[1.65] text-ng-text sm:text-base">
         {{ copy().explanation }}

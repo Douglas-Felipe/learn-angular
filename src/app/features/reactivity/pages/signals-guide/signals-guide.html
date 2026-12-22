@@ -1,0 +1,30 @@
+<div class="mx-auto max-w-6xl space-y-6 pb-10">
+  <header class="space-y-2 border-b border-ng-border pb-5">
+    <h1
+      class="display-title text-balance text-2xl font-black tracking-tight text-ng-text sm:text-3xl"
+    >
+      <span class="ng-gradient-text">signal e linkedSignal</span>: valores que avisam quando mudam
+    </h1>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text sm:text-base">
+      Um <code>signal</code> é uma caixinha com um valor dentro. Para ler, chame como função:
+      <code>nome()</code>. Para trocar, use <code>set()</code> ou <code>update()</code>. O
+      <code>computed</code> faz contas com outros signals, e o <code>linkedSignal</code> faz a conta,
+      mas também deixa você trocar o resultado.
+    </p>
+  </header>
+
+  <app-search-filter-demo />
+  <app-size-picker-demo />
+  <app-code-cases
+    heading="Usos do dia a dia"
+    intro="Situações que aparecem em quase todo projeto."
+    [cases]="dailyCases"
+  />
+  <app-equality-demo />
+  <app-code-cases
+    heading="Confusões comuns"
+    intro="Erros fáceis de cometer, principalmente no começo."
+    [cases]="mistakes"
+  />
+  <app-reactivity-workbench />
+</div>

@@ -1,0 +1,126 @@
+<section aria-labelledby="untracked-title" class="ng-card ui-card-stage space-y-5 p-5">
+  <div class="space-y-2">
+    <h2 id="untracked-title" class="text-lg font-bold text-ng-text sm:text-xl">
+      <code>untracked</code>: ler um valor sem reagir a ele
+    </h2>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text sm:text-base">
+      Imagine que você quer registrar uma linha
+      <strong>sempre que o usuário trocar</strong>, e aproveitar para anotar quanto marca um
+      contador. O problema: o effect roda de novo quando muda
+      <strong>qualquer signal que ele leu</strong>, então cada clique no contador também gera um
+      registro. Com <code>untracked</code>, o effect consulta o contador sem passar a acompanhá-lo.
+    </p>
+  </div>
+
+  <div role="group" aria-label="Alterar os signals" class="flex flex-wrap gap-2.5">
+    <button
+      type="button"
+      data-testid="untracked-counter-btn"
+      (click)="incrementCounter()"
+      class="cyber-button cyber-button-gradient text-xs"
+    >
+      Somar 1 no contador
+    </button>
+    <button
+      type="button"
+      data-testid="untracked-user-btn"
+      (click)="changeUser()"
+      class="cyber-button cyber-button-gradient text-xs"
+    >
+      Trocar usuário
+    </button>
+  </div>
+
+  <p
+    aria-live="polite"
+    data-testid="untracked-feedback"
+    class="rounded-xl border border-ng-border bg-ng-bg p-4 text-sm leading-[1.65] text-ng-text"
+  >
+    {{ feedback() }}
+  </p>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    @for (panel of panels(); track panel.id) {
+      <article
+        [attr.data-panel]="panel.id"
+        class="min-w-0 space-y-4 rounded-xl border border-ng-border bg-ng-bg p-4"
+      >
+        <div>
+          <h3 class="font-mono text-sm font-bold text-ng-text">{{ panel.title }}</h3>
+          <p class="text-sm text-ng-text-muted">{{ panel.summary }}</p>
+        </div>
+
+        <div class="flex items-stretch font-mono text-xs">
+          <ul class="min-w-0 flex-1 space-y-3">
+            @for (link of panel.links; track link.id) {
+              <li [attr.data-link]="link.id" [attr.data-state]="link.state" class="flex items-center">
+                <div
+                  [class]="
+                    'w-28 shrink-0 rounded-lg border-2 px-3 py-2 transition-colors duration-200 ' +
+                    link.classes.box
+                  "
+                >
+                  <span class="block text-ng-text-subtle">{{ link.id }}</span>
+                  <strong class="text-base text-ng-text">{{ link.value }}</strong>
+                </div>
+                <div [class]="'min-w-0 flex-1 text-center ' + link.classes.text">
+                  <span class="block text-[11px]">
+                    {{ link.isConnected ? 'avisa' : 'não avisa' }}
+                  </span>
+                  <span aria-hidden="true" class="flex items-center">
+                    <span [class]="'flex-1 border-t-2 ' + link.classes.line"></span>
+                    @if (link.isConnected) {
+                      <span class="leading-none">▶</span>
+                    }
+                  </span>
+                </div>
+              </li>
+            }
+          </ul>
+          <div
+            data-testid="effect-box"
+            [class]="
+              'flex w-28 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border-2 p-2 text-center transition-colors duration-200 ' +
+              panel.effectClasses
+            "
+          >
+            <span class="text-ng-text-subtle">effect</span>
+            <strong>{{ panel.hasRun ? 'rodou' : 'ficou parado' }}</strong>
+            <span class="text-ng-text">total: {{ panel.runs }}x</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="text-xs font-semibold text-ng-text-muted">Últimos registros</h4>
+          <ol class="min-h-[5.25rem] space-y-1 font-mono text-xs text-ng-text">
+            @for (entry of panel.entries; track entry.run) {
+              <li class="ivy-dom-flash">
+                <span class="text-ng-text-subtle">{{ entry.run }}.</span> {{ entry.message }}
+              </li>
+            }
+          </ol>
+        </div>
+
+        <app-code-debugger-shell
+          [ariaLabel]="panel.title + ', código'"
+          fileName="registro.ts"
+          [code]="panel.code"
+          [highlightedLine]="keyLine"
+        />
+      </article>
+    }
+  </div>
+
+  <div class="space-y-2">
+    <h3 class="text-sm font-bold text-ng-text">Também funciona com um bloco inteiro</h3>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text-muted">
+      Útil quando o effect chama código de outro lugar. Se esse código ler algum signal por dentro,
+      o seu effect não passa a rodar por causa dele.
+    </p>
+    <app-code-debugger-shell
+      ariaLabel="untracked em um bloco, código"
+      fileName="registro.ts"
+      [code]="blockCode"
+    />
+  </div>
+</section>

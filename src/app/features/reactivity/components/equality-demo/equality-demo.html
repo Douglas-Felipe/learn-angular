@@ -1,0 +1,135 @@
+<section aria-labelledby="equality-title" class="ng-card ui-card-stage space-y-5 p-5">
+  <div class="space-y-2">
+    <h2 id="equality-title" class="text-lg font-bold text-ng-text sm:text-xl">
+      Como o signal sabe que o valor mudou?
+    </h2>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text sm:text-base">
+      A cada gravação, o signal compara o valor antigo com o novo usando <code>Object.is</code>.
+      <strong>Se forem iguais, ninguém é avisado.</strong> Com números e textos isso é direto. Com
+      objetos e listas, ele só confere se é <strong>o mesmo objeto</strong>, sem olhar o que tem
+      dentro.
+    </p>
+  </div>
+
+  <ul class="grid gap-3 md:grid-cols-3">
+    @for (example of examples; track example.code) {
+      <li class="space-y-1 rounded-xl border border-ng-border bg-ng-bg p-3">
+        <code class="block text-xs text-ng-text-muted">{{ example.code }}</code>
+        <strong
+          [class]="'block font-mono text-sm ' + (example.result ? 'text-ng-success' : 'text-ng-warning')"
+        >
+          {{ example.result ? 'true: igual' : 'false: diferente' }}
+        </strong>
+        <span class="block text-xs text-ng-text-muted">{{ example.reason }}</span>
+      </li>
+    }
+  </ul>
+
+  <div class="space-y-3 border-t border-ng-border pt-4">
+    <div role="group" aria-label="Bugs comuns" class="flex flex-wrap gap-2">
+      @for (option of cases; track option.id) {
+        <button
+          type="button"
+          [attr.data-case]="option.id"
+          [attr.aria-pressed]="selected() === option"
+          (click)="selected.set(option)"
+          [class]="caseClass(option)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+    <p data-testid="equality-description" class="text-sm leading-[1.65] text-ng-text">
+      {{ selected().description }}
+    </p>
+    <button
+      type="button"
+      data-testid="equality-action-btn"
+      (click)="runAction()"
+      class="cyber-button cyber-button-gradient text-xs"
+    >
+      {{ selected().actionLabel }}
+    </button>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    @for (panel of panels(); track panel) {
+      <article
+        [attr.data-equality-panel]="panel.kind"
+        class="min-w-0 space-y-4 rounded-xl border border-ng-border bg-ng-bg p-4"
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <span [class]="'rounded border px-2 py-0.5 text-xs font-bold ' + panel.badge">
+            {{ panel.label }}
+          </span>
+          <h3 class="text-sm font-bold text-ng-text">{{ panel.title }}</h3>
+        </div>
+
+        <div class="flex items-center font-mono text-xs">
+          <div class="w-28 shrink-0 rounded-lg border-2 border-ng-purple bg-ng-purple/10 p-3">
+            <span class="block text-ng-text-subtle">No signal</span>
+            <strong data-testid="equality-stored" class="text-lg text-ng-text">
+              {{ panel.stored() }}
+            </strong>
+          </div>
+          <div [class]="'min-w-0 flex-1 text-center ' + panel.arrow().classes">
+            <span data-testid="equality-arrow" class="block text-[11px]">
+              {{ panel.arrow().label }}
+            </span>
+            <span aria-hidden="true" class="flex items-center">
+              <span [class]="'flex-1 border-t-2 ' + panel.arrow().classes"></span>
+              @if (panel.isEqual() !== true) {
+                <span class="leading-none">▶</span>
+              }
+            </span>
+          </div>
+          <div
+            [class]="
+              'w-32 shrink-0 rounded-lg border-2 p-3 ' +
+              (panel.stored() === panel.screen().pontos
+                ? 'border-ng-border bg-ng-surface'
+                : 'border-ng-error bg-ng-error/10')
+            "
+          >
+            <span class="block text-ng-text-subtle">Na tela</span>
+            <strong data-testid="equality-screen" class="text-lg text-ng-text">
+              {{ panel.screen().pontos }}
+            </strong>
+            <span data-testid="equality-updates" class="block text-ng-text-muted">
+              atualizou {{ panel.screen().updates }}x
+            </span>
+          </div>
+        </div>
+
+        <div aria-live="polite" class="space-y-1 text-sm leading-[1.65] lg:min-h-28">
+          @if (panel.isEqual() === null) {
+            <p class="text-ng-text-muted">Clique em "{{ selected().actionLabel }}" para testar.</p>
+          } @else {
+            <p class="font-semibold text-ng-text">
+              O valor novo é igual ao antigo? {{ panel.isEqual() ? 'Sim.' : 'Não.' }}
+            </p>
+            <p data-testid="equality-verdict" class="text-ng-text-muted">{{ panel.verdict }}</p>
+          }
+        </div>
+
+        <app-code-debugger-shell
+          [ariaLabel]="panel.title + ', código'"
+          fileName="usuario.ts"
+          [code]="panel.code"
+        />
+      </article>
+    }
+  </div>
+
+  <div class="space-y-2 rounded-xl border border-ng-info/40 bg-ng-info/10 p-4">
+    <h3 class="text-sm font-bold text-ng-text">
+      Você pode trocar a comparação com a opção <code>equal</code>
+    </h3>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text">
+      Ela recebe o valor antigo e o novo. Devolva <code>true</code> para "é igual, não avise" e
+      <code>false</code> para "mudou, avise". Também funciona em <code>computed</code> e
+      <code>linkedSignal</code>. Na dúvida, fique com o padrão e sempre crie um objeto novo ao
+      alterar.
+    </p>
+  </div>
+</section>

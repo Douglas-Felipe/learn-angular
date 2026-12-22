@@ -1,7 +1,19 @@
 export const LIFE_CYCLE_PATH = '/life-cycle';
 
-export const REACTIVITY_SLUG = 'reactivity';
-export const REACTIVITY_PATH = `/${REACTIVITY_SLUG}`;
+export const REACTIVITY_SLUGS = {
+  summary: 'resumo',
+  signals: 'signals',
+  effect: 'effect',
+  resource: 'resource',
+};
+
+export const REACTIVITY_PATHS = {
+  root: '/reactivity',
+  summary: `/reactivity/${REACTIVITY_SLUGS.summary}`,
+  signals: `/reactivity/${REACTIVITY_SLUGS.signals}`,
+  effect: `/reactivity/${REACTIVITY_SLUGS.effect}`,
+  resource: `/reactivity/${REACTIVITY_SLUGS.resource}`,
+};
 
 export const CHANGE_DETECTION_SLUGS = {
   summary: 'resumo',

@@ -56,7 +56,7 @@ export type ReactivityStepKind =
   | 'effect-skipped'
   | 'read-cached';
 
-export type ReactivityAccentTone = 'info' | 'purple' | 'warning' | 'success';
+export type ReactivityAccentTone = 'info' | 'purple' | 'warning' | 'success' | 'error';
 export type ReactivityFlow = 'push' | 'pull' | 'none';
 
 export interface ReactivityStepCopy {
