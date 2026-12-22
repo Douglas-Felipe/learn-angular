@@ -108,6 +108,28 @@ describe('ResourceWorkbench', () => {
     expect(text('status')).toBe('resolved');
   });
 
+  it('should show loading instead of the old error while reloading after a failure', async () => {
+    await click('[data-user="zeca"]');
+    await advance(FAKE_API_DELAY_MS);
+    await click('[data-testid="resource-reload-btn"]');
+
+    expect(text('status')).toBe('reloading');
+    expect(text('value')).toContain('Carregando');
+    expect(text('value')).not.toContain('Não deu para carregar');
+  });
+
+  it('should ignore, but not cancel, the pending response when nobody is selected', async () => {
+    await click('[data-user="ana"]');
+    expect(text('explanation')).toContain('a resposta é ignorada');
+    await click('[data-user="none"]');
+    expect(requests()).toEqual(['#1 ana em andamento']);
+
+    await advance(FAKE_API_DELAY_MS);
+    expect(requests()).toEqual(['#1 ana respondido']);
+    expect(text('status')).toBe('idle');
+    expect(text('value')).toContain('Vazio');
+  });
+
   it('should set a local value without a new request', async () => {
     await click('[data-user="ana"]');
     await advance(FAKE_API_DELAY_MS);
