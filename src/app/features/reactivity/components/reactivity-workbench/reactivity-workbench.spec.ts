@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { routes } from '../../../../app.routes';
 import { REACTIVITY_PLAYBACK_INTERVAL_MS } from '../../data/reactivity-graph.data';
 import { ReactivityWorkbench } from './reactivity-workbench';
 
@@ -24,13 +23,6 @@ describe('ReactivityWorkbench', () => {
   };
   const status = (node: string): string | null =>
     query(`[data-node="${node}"]`).getAttribute('data-status');
-
-  it('should be lazy loaded by the /reactivity route', async () => {
-    const route = routes.find(({ path }) => path === 'reactivity');
-
-    expect(await route?.loadComponent?.()).toBe(ReactivityWorkbench);
-    expect(route?.data?.docsUrl).toBe('https://angular.dev/guide/signals');
-  });
 
   it('should start at the stable step of the first scenario', () => {
     expect(text('step-phase')).toBe('Estável');

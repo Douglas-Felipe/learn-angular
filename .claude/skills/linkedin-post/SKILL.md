@@ -105,7 +105,7 @@ Parece que o total vai calcular duas vezes. Não vai:
 💡 Dica: se um computed "não executa", veja se alguém lê o valor dele. Sem leitura, não há cálculo.
 
 Montei um laboratório gratuito em que dá para ver esse grafo passo a passo:
-https://learn-angular.dolipe.dev/reactivity
+https://learn-angular.dolipe.dev/reactivity/signals
 
 Qual comportamento dos signals mais te surpreendeu até hoje?
 

@@ -82,4 +82,10 @@ export const ACCENT_THEME: Readonly<
     activeClasses: 'border-ng-success bg-ng-success/10 opacity-100',
     activeTextClass: 'text-ng-success',
   },
+  error: {
+    badgeClasses: 'border-ng-error/40 bg-ng-error/15 text-ng-error',
+    dotClass: 'bg-ng-error',
+    activeClasses: 'border-ng-error bg-ng-error/10 opacity-100',
+    activeTextClass: 'text-ng-error',
+  },
 };

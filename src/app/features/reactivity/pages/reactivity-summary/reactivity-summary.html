@@ -1,0 +1,92 @@
+<div class="mx-auto max-w-5xl space-y-8 pb-10">
+  <header class="space-y-3 border-b border-ng-border pb-6">
+    <h1
+      class="display-title text-balance text-3xl font-black tracking-tight text-ng-text sm:text-4xl"
+    >
+      <span class="ng-gradient-text">Reatividade</span>: a tela acompanha os seus dados
+    </h1>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text sm:text-base">
+      Pense em uma planilha: você muda um número e a soma se ajusta sozinha. No Angular, os signals
+      fazem isso com a sua tela. Você muda o dado, e tudo que depende dele acompanha.
+    </p>
+  </header>
+
+  <section aria-labelledby="flow-title" class="ng-card ui-card-stage space-y-4 p-6">
+    <h2 id="flow-title" class="display-title text-xl font-bold text-ng-text">
+      O caminho de uma mudança
+    </h2>
+    <ol class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      @for (step of flow; track step.title) {
+        <li class="space-y-1 rounded-xl border border-ng-border bg-ng-bg p-4">
+          <strong class="block text-sm text-ng-purple">{{ step.title }}</strong>
+          <span class="text-sm text-ng-text-muted">{{ step.text }}</span>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="concepts-title" class="space-y-4">
+    <h2 id="concepts-title" class="display-title text-xl font-bold text-ng-text">
+      As cinco peças
+    </h2>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      @for (concept of concepts; track concept.name) {
+        <article class="ng-card ui-item-card flex min-w-0 flex-col gap-3 p-5">
+          <h3>
+            <code
+              [class]="
+                'rounded border px-2 py-0.5 text-sm font-bold ' + theme[concept.accent].badgeClasses
+              "
+              >{{ concept.name }}</code
+            >
+          </h3>
+          <strong class="text-base text-ng-text">{{ concept.tagline }}</strong>
+          <p class="text-sm leading-[1.65] text-ng-text-muted">{{ concept.description }}</p>
+          <app-code-debugger-shell
+            [ariaLabel]="concept.name + ', código'"
+            [fileName]="concept.name + '.ts'"
+            [code]="concept.code"
+            class="mt-auto"
+          />
+          <a
+            [routerLink]="concept.route"
+            [attr.data-testid]="'concept-' + concept.name"
+            class="ng-link text-sm font-semibold"
+          >
+            {{ concept.linkLabel }} <span aria-hidden="true">→</span>
+          </a>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="choices-title" class="ng-card ui-card-stage space-y-4 p-6">
+    <h2 id="choices-title" class="display-title text-xl font-bold text-ng-text">Qual usar?</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[520px] text-left text-sm">
+        <thead class="text-ng-text-muted">
+          <tr class="border-b border-ng-border">
+            <th scope="col" class="py-2 pr-4 font-semibold">Eu preciso…</th>
+            <th scope="col" class="py-2 pr-4 font-semibold">Use</th>
+            <th scope="col" class="py-2 font-semibold">Exemplo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (choice of choices; track choice.use) {
+            <tr class="border-b border-ng-border last:border-0">
+              <td class="py-2.5 pr-4 text-ng-text">{{ choice.need }}</td>
+              <td class="py-2.5 pr-4">
+                <code class="font-bold text-ng-purple">{{ choice.use }}</code>
+              </td>
+              <td class="py-2.5 text-ng-text-muted">{{ choice.example }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="text-sm leading-[1.65] text-ng-text-muted">
+      Na dúvida entre <code>computed</code> e <code>effect</code>, comece pelo
+      <code>computed</code>. O <code>effect</code> é o último recurso.
+    </p>
+  </section>
+</div>

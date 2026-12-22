@@ -1,0 +1,80 @@
+<section aria-labelledby="size-title" class="ng-card ui-card-stage space-y-4 p-5">
+  <div class="space-y-1">
+    <h2 id="size-title" class="text-lg font-bold text-ng-text sm:text-xl">
+      <code>linkedSignal</code>: uma escolha que depende de outra
+    </h2>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text">
+      Em uma loja, a pessoa escolhe o tamanho. Mas, ao trocar a camiseta por um tênis, "P" deixa de
+      existir. O <code>linkedSignal</code> aceita a escolha e se corrige quando o produto muda.
+    </p>
+  </div>
+
+  <div role="group" aria-label="Produto" class="flex flex-wrap items-center gap-2">
+    <span class="text-sm font-semibold text-ng-text">1. Troque o produto:</span>
+    @for (item of products; track item.name) {
+      <button
+        type="button"
+        [attr.data-product]="item.name"
+        [attr.aria-pressed]="product() === item"
+        (click)="product.set(item)"
+        [class]="buttonClass(product() === item)"
+      >
+        {{ item.name }}
+      </button>
+    }
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    @for (panel of panels; track panel.id) {
+      @let isValid = product().sizes.includes(panel.size());
+      <article
+        [attr.data-size-panel]="panel.id"
+        class="min-w-0 space-y-4 rounded-xl border border-ng-border bg-ng-bg p-4"
+      >
+        <h3 class="text-sm font-bold text-ng-text">{{ panel.title }}</h3>
+        <div
+          role="group"
+          [attr.aria-label]="'Tamanho, ' + panel.title"
+          class="flex flex-wrap items-center gap-2"
+        >
+          <span class="text-sm text-ng-text-muted">2. Escolha o tamanho:</span>
+          @for (size of product().sizes; track size) {
+            <button
+              type="button"
+              [attr.data-size]="size"
+              [attr.aria-pressed]="panel.size() === size"
+              (click)="panel.size.set(size)"
+              [class]="buttonClass(panel.size() === size)"
+            >
+              {{ size }}
+            </button>
+          }
+        </div>
+        <div
+          aria-live="polite"
+          data-testid="size-order"
+          [class]="
+            'rounded-lg border-2 p-3 text-sm ' +
+            (isValid ? 'border-ng-success bg-ng-success/10' : 'border-ng-error bg-ng-error/10')
+          "
+        >
+          <strong class="block text-ng-text">
+            No carrinho: {{ product().name }}, tamanho {{ panel.size() }}
+          </strong>
+          <span [class]="isValid ? 'text-ng-success' : 'text-ng-error'">
+            {{ isValid ? 'Esse tamanho existe.' : 'Esse tamanho não existe neste produto!' }}
+          </span>
+        </div>
+        <app-code-debugger-shell
+          [ariaLabel]="panel.title + ', código'"
+          fileName="loja.ts"
+          [code]="panel.code"
+        />
+      </article>
+    }
+  </div>
+  <p class="text-sm leading-[1.65] text-ng-text-muted">
+    Experimente também escolher <strong class="text-ng-text">M</strong> na camiseta e trocar para
+    moletom: como o M existe nos dois, o <code>linkedSignal</code> mantém a escolha.
+  </p>
+</section>

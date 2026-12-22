@@ -45,7 +45,16 @@ describe('Sidebar', () => {
               { path: 'arvore-di', component: DummyRouteComponent },
             ],
           },
-          { path: 'reactivity', component: DummyRouteComponent },
+          {
+            path: 'reactivity',
+            children: [
+              { path: '', redirectTo: 'resumo', pathMatch: 'full' },
+              { path: 'resumo', component: DummyRouteComponent },
+              { path: 'signals', component: DummyRouteComponent },
+              { path: 'effect', component: DummyRouteComponent },
+              { path: 'resource', component: DummyRouteComponent },
+            ],
+          },
         ]),
       ],
     }).compileComponents();
@@ -68,7 +77,7 @@ describe('Sidebar', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     const links = Array.from(compiled.querySelectorAll('nav a'));
-    expect(links).toHaveLength(10);
+    expect(links).toHaveLength(13);
     expect(links[0].getAttribute('href')).toBe('/');
     expect(links[1].getAttribute('href')).toBe('/life-cycle');
     expect(links[2].getAttribute('href')).toBe('/change-detection/resumo');
@@ -78,7 +87,10 @@ describe('Sidebar', () => {
     expect(links[6].getAttribute('href')).toBe('/rendering/ciclo-ivy');
     expect(links[7].getAttribute('href')).toBe('/dependency-injection/resumo');
     expect(links[8].getAttribute('href')).toBe('/dependency-injection/arvore-di');
-    expect(links[9].getAttribute('href')).toBe('/reactivity');
+    expect(links[9].getAttribute('href')).toBe('/reactivity/resumo');
+    expect(links[10].getAttribute('href')).toBe('/reactivity/signals');
+    expect(links[11].getAttribute('href')).toBe('/reactivity/effect');
+    expect(links[12].getAttribute('href')).toBe('/reactivity/resource');
 
     expect(compiled.textContent).toContain('Home');
     expect(compiled.textContent).toContain('Visão geral do projeto');
@@ -102,9 +114,10 @@ describe('Sidebar', () => {
     expect(links[7].textContent).toContain('Guia');
     expect(links[8].textContent).toContain('Árvore de DI & Modificadores');
     expect(links[8].textContent).toContain('Lab');
-    expect(links[9].textContent).toContain('Reatividade');
-    expect(links[9].textContent).toContain('Grafo push-pull de Signals');
-    expect(links[9].querySelector('svg')).toBeTruthy();
+    expect(compiled.textContent).toContain('Signals & dados assíncronos');
+    expect(links[9].textContent).toContain('Resumo');
+    expect(links[10].textContent).toContain('Signal & linkedSignal');
+    expect(compiled.querySelector('[data-testid="nav-group-reactivity"] svg')).toBeTruthy();
 
     // Home, Lifecycle, Change Detection, Rendering and DI groups each render their SVG icon
     expect(links[0].querySelector('svg')).toBeTruthy();
@@ -151,6 +164,15 @@ describe('Sidebar', () => {
     expect(links[6].classList.contains('ng-active-glow')).toBe(false);
     expect(links[7].classList.contains('ng-active-glow')).toBe(false);
     expect(links[8].classList.contains('ng-active-glow')).toBe(true);
+
+    // Navigating to /reactivity/resource highlights the Resource child link
+    await router.navigateByUrl('/reactivity/resource');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(links[9].classList.contains('ng-active-glow')).toBe(false);
+    expect(links[12].classList.contains('ng-active-glow')).toBe(true);
   });
 
   it('should toggle Change Detection, Rendering and DI group children when clicking the group buttons', () => {
@@ -171,25 +193,25 @@ describe('Sidebar', () => {
     expect(cdGroupBtn.getAttribute('aria-expanded')).toBe('true');
     expect(renderingGroupBtn.getAttribute('aria-expanded')).toBe('true');
     expect(diGroupBtn.getAttribute('aria-expanded')).toBe('true');
-    expect(compiled.querySelectorAll('nav a')).toHaveLength(10);
+    expect(compiled.querySelectorAll('nav a')).toHaveLength(13);
 
     cdGroupBtn.click();
     fixture.detectChanges();
 
     expect(cdGroupBtn.getAttribute('aria-expanded')).toBe('false');
-    expect(compiled.querySelectorAll('nav a')).toHaveLength(7);
+    expect(compiled.querySelectorAll('nav a')).toHaveLength(10);
 
     renderingGroupBtn.click();
     fixture.detectChanges();
 
     expect(renderingGroupBtn.getAttribute('aria-expanded')).toBe('false');
-    expect(compiled.querySelectorAll('nav a')).toHaveLength(5);
+    expect(compiled.querySelectorAll('nav a')).toHaveLength(8);
 
     diGroupBtn.click();
     fixture.detectChanges();
 
     expect(diGroupBtn.getAttribute('aria-expanded')).toBe('false');
-    expect(compiled.querySelectorAll('nav a')).toHaveLength(3);
+    expect(compiled.querySelectorAll('nav a')).toHaveLength(6);
 
     cdGroupBtn.click();
     renderingGroupBtn.click();
@@ -199,7 +221,7 @@ describe('Sidebar', () => {
     expect(cdGroupBtn.getAttribute('aria-expanded')).toBe('true');
     expect(renderingGroupBtn.getAttribute('aria-expanded')).toBe('true');
     expect(diGroupBtn.getAttribute('aria-expanded')).toBe('true');
-    expect(compiled.querySelectorAll('nav a')).toHaveLength(10);
+    expect(compiled.querySelectorAll('nav a')).toHaveLength(13);
   });
 
   it('should collapse and expand the sidebar keeping active highlight on child routes', async () => {

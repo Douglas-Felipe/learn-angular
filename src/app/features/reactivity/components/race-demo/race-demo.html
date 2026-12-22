@@ -1,0 +1,64 @@
+<section aria-labelledby="race-title" class="ng-card ui-card-stage space-y-4 p-5">
+  <div class="space-y-1">
+    <h2 id="race-title" class="text-lg font-bold text-ng-text sm:text-xl">
+      Bug clássico: a resposta antiga chega por último
+    </h2>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text">
+      A pessoa abre o perfil da Ana e, logo depois, o do Bruno. A resposta da Ana demora mais e chega
+      no fim. Quem busca à mão acaba mostrando <strong>a pessoa errada</strong>.
+    </p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <button
+      type="button"
+      data-testid="race-run-btn"
+      [disabled]="isRunning()"
+      (click)="run()"
+      class="cyber-button cyber-button-gradient text-xs"
+    >
+      Abrir Ana e, logo depois, Bruno
+    </button>
+    <span data-testid="race-selected" class="text-sm text-ng-text-muted">
+      Perfil aberto: <strong class="text-ng-text">{{ selectedName() ?? 'nenhum' }}</strong>
+    </span>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    @for (panel of panels; track panel.id) {
+      @let shown = panel.shown();
+      @let isWrong = !!shown && shown !== selectedName();
+      <article
+        [attr.data-race-panel]="panel.id"
+        class="min-w-0 space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4"
+      >
+        <h3 class="text-sm font-bold text-ng-text">{{ panel.title }}</h3>
+        <div
+          aria-live="polite"
+          data-testid="race-shown"
+          [class]="
+            'rounded-lg border-2 p-3 text-sm transition-colors duration-200 ' +
+            (isWrong
+              ? 'border-ng-error bg-ng-error/10'
+              : shown
+                ? 'border-ng-success bg-ng-success/10'
+                : 'border-ng-border bg-ng-surface')
+          "
+        >
+          <span class="block text-ng-text-muted">Na tela</span>
+          <strong class="block text-base text-ng-text">
+            {{ shown ?? (isRunning() ? 'Carregando…' : 'Vazio') }}
+          </strong>
+          @if (isWrong) {
+            <span class="text-ng-error">Pessoa errada!</span>
+          }
+        </div>
+        <app-code-debugger-shell
+          [ariaLabel]="panel.title + ', código'"
+          fileName="perfil.ts"
+          [code]="panel.code"
+        />
+      </article>
+    }
+  </div>
+</section>

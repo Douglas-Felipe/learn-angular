@@ -4,7 +4,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   CHANGE_DETECTION_PATHS,
   DEPENDENCY_INJECTION_PATHS,
-  REACTIVITY_PATH,
+  REACTIVITY_PATHS,
   RENDERING_PATHS,
 } from '@routing';
 import { NavItem } from './interfaces/nav-item.interface';
@@ -20,6 +20,7 @@ export class Sidebar {
     [CHANGE_DETECTION_PATHS.root]: true,
     [RENDERING_PATHS.root]: true,
     [DEPENDENCY_INJECTION_PATHS.root]: true,
+    [REACTIVITY_PATHS.root]: true,
   });
 
   protected readonly navItems = signal<NavItem[]>([
@@ -101,10 +102,32 @@ export class Sidebar {
     },
     {
       label: 'Reatividade',
-      route: REACTIVITY_PATH,
+      route: REACTIVITY_PATHS.root,
       icon: 'reactivity',
       exact: false,
-      description: 'Grafo push-pull de Signals',
+      description: 'Signals & dados assíncronos',
+      children: [
+        {
+          label: 'Resumo',
+          route: REACTIVITY_PATHS.summary,
+          badge: 'Guia',
+        },
+        {
+          label: 'Signal & linkedSignal',
+          route: REACTIVITY_PATHS.signals,
+          badge: 'Lab',
+        },
+        {
+          label: 'Effect',
+          route: REACTIVITY_PATHS.effect,
+          badge: 'Lab',
+        },
+        {
+          label: 'Resource',
+          route: REACTIVITY_PATHS.resource,
+          badge: 'Lab',
+        },
+      ],
     },
   ]);
 

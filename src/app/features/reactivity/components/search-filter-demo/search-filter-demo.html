@@ -1,0 +1,47 @@
+<section aria-labelledby="filter-title" class="ng-card ui-card-stage space-y-4 p-5">
+  <div class="space-y-1">
+    <h2 id="filter-title" class="text-lg font-bold text-ng-text sm:text-xl">
+      <code>signal</code> + <code>computed</code>: filtrar uma lista
+    </h2>
+    <p class="max-w-3xl text-sm leading-[1.65] text-ng-text">
+      O <code>signal</code> guarda o que foi digitado. O <code>computed</code> devolve só os produtos
+      que combinam. Você nunca manda a lista se atualizar: ela acompanha o texto.
+    </p>
+  </div>
+  <div class="grid gap-4 lg:grid-cols-2">
+    <div class="space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4">
+      <label class="block space-y-1 text-sm font-semibold text-ng-text">
+        <span>Buscar produto</span>
+        <input
+          #field
+          type="search"
+          data-testid="filter-input"
+          placeholder="Digite camiseta ou branco"
+          (input)="search.set(field.value)"
+          class="w-full rounded-lg border border-ng-border bg-ng-surface px-3 py-2 text-sm font-normal text-ng-text focus-visible:outline-2 focus-visible:outline-ng-purple"
+        />
+      </label>
+      <p aria-live="polite" data-testid="filter-count" class="text-xs text-ng-text-muted">
+        {{ results().length }} de {{ total }} produtos
+      </p>
+      <ul class="min-h-44 space-y-1.5 text-sm">
+        @for (name of results(); track name) {
+          <li
+            data-testid="filter-result"
+            class="rounded-lg border border-ng-border bg-ng-surface px-3 py-1.5 text-ng-text"
+          >
+            {{ name }}
+          </li>
+        } @empty {
+          <li class="text-ng-text-muted">Nenhum produto encontrado.</li>
+        }
+      </ul>
+    </div>
+    <app-code-debugger-shell
+      ariaLabel="Filtro de lista, código"
+      fileName="produtos.ts"
+      [code]="code"
+      class="min-w-0"
+    />
+  </div>
+</section>

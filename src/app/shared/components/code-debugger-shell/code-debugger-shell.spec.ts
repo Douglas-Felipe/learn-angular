@@ -151,4 +151,33 @@ describe('CodeDebuggerShell', () => {
     const defaultEl = fixture.nativeElement as HTMLElement;
     expect(defaultEl.querySelector('section > div:last-child > div:last-child')?.textContent?.trim()).toBe('}');
   });
+
+  it('should render a static snippet with comments, highlight, and language, without breakpoint', () => {
+    const snippetFixture = TestBed.createComponent(CodeDebuggerShell);
+    snippetFixture.componentRef.setInput('ariaLabel', 'Trecho');
+    snippetFixture.componentRef.setInput('fileName', 'menu.ts');
+    snippetFixture.componentRef.setInput('code', "// topo\nabrir('http://x'); // clique\n");
+    snippetFixture.componentRef.setInput('highlightedLine', 2);
+    snippetFixture.detectChanges();
+
+    const el = snippetFixture.nativeElement as HTMLElement;
+    const lines = Array.from(el.querySelectorAll('pre code > span'));
+    expect(lines.map((line) => Array.from(line.children).map((part) => part.textContent))).toEqual([
+      ['', '// topo'],
+      ["abrir('http://x'); ", '// clique'],
+      ['', ''],
+    ]);
+    expect(lines.map((line) => line.classList.contains('border-ng-purple'))).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(el.textContent).toContain('TS');
+    expect(el.textContent).not.toContain('Breakpoint');
+    expect(el.textContent).not.toContain('}');
+
+    snippetFixture.componentRef.setInput('fileName', 'menu.html');
+    snippetFixture.detectChanges();
+    expect(el.textContent).toContain('HTML');
+  });
 });
