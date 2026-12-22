@@ -4,6 +4,7 @@ import {
   EDITED_USER,
   RESOURCE_CLASS_CODE,
   RESOURCE_OUTCOME_LABELS,
+  RESOURCE_RETRY_EXPLANATION,
   RESOURCE_STATUSES,
   RESOURCE_TEMPLATE_CODE,
   RESOURCE_USER_OPTIONS,
@@ -46,6 +47,11 @@ export class ResourceWorkbench {
 
   protected readonly current = computed(
     () => RESOURCE_STATUSES.find(({ status }) => status === this.user.status())!,
+  );
+  protected readonly explanation = computed(() =>
+    this.user.status() === 'reloading' && !this.user.hasValue()
+      ? RESOURCE_RETRY_EXPLANATION
+      : this.current().explanation,
   );
   protected readonly theme = computed(() => ACCENT_THEME[this.current().accent]);
 

@@ -40,6 +40,17 @@ describe('CodeDebugger', () => {
     expect(inactiveBlock.textContent).not.toContain('// [DEBUG]');
   });
 
+  it('should keep typed quotes inside a single string token', () => {
+    fixture.componentRef.setInput('step', buildMountSteps("D'água`")[0]);
+    fixture.componentRef.setInput('draftText', "D'água`");
+    fixture.detectChanges();
+
+    const spans = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      '[data-class-header] span',
+    );
+    expect([...spans].map((span) => span.textContent)).toContain("'D\\'água`'");
+  });
+
   it('should resolve inputLiteral, objectLiteral, and objectRefLiteral across all fallback branches', () => {
     const baseStep = buildMountSteps('Base')[0];
 

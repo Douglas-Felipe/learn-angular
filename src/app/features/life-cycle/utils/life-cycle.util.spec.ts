@@ -13,9 +13,15 @@ import {
   resolveDomCardClasses,
   resolveNextCardText,
   resolveNextObjectName,
+  toStringLiteral,
 } from './life-cycle.util';
 
 describe('life-cycle.util', () => {
+  it('should escape quotes and backslashes when building a string literal', () => {
+    expect(toStringLiteral('Olá')).toBe("'Olá'");
+    expect(toStringLiteral(String.raw`D'água \ '`)).toBe(String.raw`'D\'água \\ \''`);
+  });
+
   it('should expose 11 hook themes and code blocks', () => {
     expect(HOOK_CODE_BLOCKS).toHaveLength(11);
     expect(Object.keys(HOOK_THEMES)).toHaveLength(11);

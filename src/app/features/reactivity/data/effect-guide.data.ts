@@ -86,19 +86,22 @@ effect(() => {
 });`,
   },
   {
-    title: 'Ler o signal só dentro do if',
+    title: 'Usar no if um valor que não é signal',
     fileName: 'aviso.ts',
     description:
-      'Enquanto ativo for false, a mensagem não é lida. Mudar a mensagem nesse período não faz o effect rodar.',
-    wrong: `effect(() => {
-  if (this.ativo()) {
+      'O effect não percebe a mudança de uma propriedade comum. Se ela começa em false, nenhum signal é lido e ele nunca mais roda.',
+    wrong: `ativo = false; // propriedade comum
+
+effect(() => {
+  if (this.ativo) {
     console.log(this.mensagem());
   }
 });`,
-    right: `effect(() => {
-  const mensagem = this.mensagem(); // sempre lida
-  if (this.ativo()) {
-    console.log(mensagem);
+    right: `ativo = signal(false);
+
+effect(() => {
+  if (this.ativo()) { // acompanha
+    console.log(this.mensagem());
   }
 });`,
   },

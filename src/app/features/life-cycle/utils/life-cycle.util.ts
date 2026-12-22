@@ -539,6 +539,11 @@ export function resolveNextObjectName(prevObjectName: string, rawDraftObjectName
   );
 }
 
+/** Texto digitado como literal entre aspas simples: sem o escape, um apóstrofo encerraria a string. */
+export function toStringLiteral(text: string): string {
+  return `'${text.replace(/[\\']/g, '\\$&')}'`;
+}
+
 export function resolveDomCardClasses(step: DebugStep, hasPendingChange: boolean): DomCardClasses {
   if (step.hook === 'ngOnDestroy') {
     return {

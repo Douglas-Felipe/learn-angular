@@ -82,7 +82,7 @@ export const REACTIVITY_EFFECT_SEO: SeoMetadata = {
     {
       question: 'Por que meu effect não roda quando o signal muda?',
       answer:
-        'Provavelmente o signal foi lido depois de um await ou dentro de um if que não executou. O effect só acompanha os signals lidos na última execução, antes de qualquer espera. Leia o signal no começo da função.',
+        'Provavelmente o signal foi lido depois de um await, ou só é lido dentro de um if cuja condição não é um signal. O effect só acompanha os signals lidos na última execução, antes de qualquer espera. Leia o signal antes do await e use signals também nas condições.',
     },
     {
       question: 'Para que serve o untracked no Angular?',

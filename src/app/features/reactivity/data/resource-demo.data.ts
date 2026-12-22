@@ -74,6 +74,10 @@ export const RESOURCE_STATUSES: readonly ResourceStatusCopy[] = [
   },
 ];
 
+/** Substitui a explicação de `reloading` quando a busca anterior falhou: não há valor para manter. */
+export const RESOURCE_RETRY_EXPLANATION =
+  'A busca anterior falhou, então não há valor antigo para mostrar. A tela fica em "Carregando…" até a nova resposta chegar.';
+
 export const RESOURCE_OUTCOME_LABELS: Readonly<Record<ResourceRequestOutcome, string>> = {
   pending: 'em andamento',
   done: 'respondido',
@@ -101,8 +105,8 @@ usuario = resource({
 
 export const RESOURCE_TEMPLATE_CODE = `@if (usuario.hasValue()) {
   <p>{{ usuario.value().name }}</p>
-} @else if (usuario.error()) {
-  <p>Não deu para carregar.</p>
 } @else if (usuario.isLoading()) {
   <p>Carregando…</p>
+} @else if (usuario.error()) {
+  <p>Não deu para carregar.</p>
 }`;

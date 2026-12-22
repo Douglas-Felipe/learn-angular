@@ -7,7 +7,12 @@ import {
   HookId,
   HookTheme,
 } from '../../interfaces/life-cycle.interface';
-import { DEFAULT_OBJECT_NAME, HOOK_CODE_BLOCKS, HOOK_THEMES } from '../../utils/life-cycle.util';
+import {
+  DEFAULT_OBJECT_NAME,
+  HOOK_CODE_BLOCKS,
+  HOOK_THEMES,
+  toStringLiteral,
+} from '../../utils/life-cycle.util';
 
 @Component({
   imports: [CodeDebuggerShell],
@@ -31,8 +36,8 @@ export class CodeDebugger {
   protected readonly classHeader = computed(
     () => `@Component({ selector: 'app-card-demo' })
 export class CardDemoComponent {
-  readonly texto = input('${this.inputLiteral()}');
-  readonly usuario = input({ nome: '${this.objectLiteral()}' }); // ref #${this.objectRefLiteral()}`,
+  readonly texto = input(${toStringLiteral(this.inputLiteral())});
+  readonly usuario = input({ nome: ${toStringLiteral(this.objectLiteral())} }); // ref #${this.objectRefLiteral()}`,
   );
 
   protected readonly blockViews = computed<readonly DebuggerCodeBlockView[]>(() => {
