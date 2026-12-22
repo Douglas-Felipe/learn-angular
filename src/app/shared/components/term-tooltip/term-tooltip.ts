@@ -1,4 +1,4 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, signal } from '@angular/core';
 
 @Component({
   selector: 'app-term-tooltip',
@@ -13,12 +13,19 @@ export class TermTooltip {
 
   protected readonly tooltipId = `term-tooltip-${++TermTooltip.nextId}`;
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
   private readonly isHovered = signal(false);
   private readonly isFocused = signal(false);
   private readonly isPinned = signal(false);
 
   protected readonly isOpen = computed(
     () => this.isHovered() || this.isFocused() || this.isPinned()
+  );
+
+  /** Alinha pela direita do termo quando a caixa (18rem + 1rem de folga) não cabe a partir da esquerda. */
+  protected readonly isAlignedEnd = computed(
+    () => this.isOpen() && this.host.getBoundingClientRect().left + 304 > window.innerWidth
   );
 
   protected openHover(): void {

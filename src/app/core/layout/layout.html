@@ -1,8 +1,17 @@
-<div class="flex h-screen w-screen overflow-hidden bg-ng-bg text-ng-text">
-  <app-sidebar />
+<div class="flex h-dvh w-screen overflow-hidden bg-ng-bg text-ng-text">
+  @if (isMenuOpen()) {
+    <div
+      data-testid="menu-backdrop"
+      aria-hidden="true"
+      class="fixed inset-0 z-40 bg-black/60 xl:hidden"
+      (click)="isMenuOpen.set(false)"
+    ></div>
+  }
+  <app-sidebar [(isOpen)]="isMenuOpen" [isDesktop]="isDesktop()" />
   <div
     data-layout-scroll
     data-testid="layout-scroll-container"
+    [inert]="isMenuOpen()"
     class="relative flex min-w-0 flex-1 flex-col overflow-y-auto"
   >
     <div
@@ -13,8 +22,10 @@
       class="sticky top-0 z-30 block"
       [pageTitle]="currentRoute().title"
       [docsUrl]="currentRoute().docsUrl"
+      [isMenuOpen]="isMenuOpen()"
+      (menuOpened)="isMenuOpen.set(true)"
     />
-    <main class="relative flex-1 p-6 md:p-8 lg:p-10">
+    <main class="relative flex-1 p-4 sm:p-6 md:p-8 lg:p-10">
       <ng-content></ng-content>
       @if (currentRoute().seo?.faq; as faq) {
         <app-seo-faq [items]="faq" />

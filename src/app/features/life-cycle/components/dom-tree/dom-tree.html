@@ -1,6 +1,6 @@
 <section
   aria-label="Diagrama em Árvore do Ciclo de Vida e DOM"
-  class="ng-card ng-card-interactive ui-card-stage space-y-4 p-5"
+  class="ng-card ng-card-interactive ui-card-stage space-y-4"
 >
   <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ng-border pb-3">
     <div>
@@ -34,7 +34,7 @@
       [disabled]="status === 'skipped'"
       (click)="onSelectNode(id)"
       [class]="
-        'ui-btn ui-pill flex w-full max-w-[260px] items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-left ' +
+        'ui-btn ui-pill flex w-full max-w-[260px] items-center justify-between gap-1 rounded-lg border px-2 py-2.5 sm:gap-2 sm:px-3.5 lg:px-2 2xl:px-3.5 text-left ' +
         (status === 'active'
           ? meta.activeClasses
           : status === 'completed'
@@ -45,9 +45,9 @@
       "
     >
       <span class="min-w-0">
-        <span class="flex items-center gap-2 font-mono text-sm font-semibold text-ng-text">
+        <span class="flex items-center gap-2 font-mono text-[11px] font-semibold sm:text-sm lg:text-[11px] 2xl:text-sm text-ng-text">
           <span [class]="'h-2.5 w-2.5 shrink-0 rounded-full ' + meta.dotClass"></span>
-          <span class="truncate">{{ meta.label }}</span>
+          <span class="wrap-anywhere">@for (part of labelParts(meta.label); track $index) {@if (!$first) {<wbr />}{{ part }}}</span>
         </span>
         <span class="block pl-4 text-xs font-medium text-ng-text-muted">
           {{ meta.subLabel }}
@@ -85,7 +85,7 @@
     <!-- Phase 2: Change Detection Subgraph -->
     <div
       aria-label="Subgrafo Change Detection"
-      class="mt-1 flex w-full flex-col items-center rounded-xl border border-dashed border-ng-border bg-ng-bg/60 p-3.5"
+      class="mt-1 flex w-full flex-col items-center rounded-xl border border-dashed border-ng-border bg-ng-bg/60 p-2.5 sm:p-3.5"
     >
       <div class="mb-2.5 self-start rounded-lg border border-ng-border bg-ng-surface px-2.5 py-0.5 font-mono text-[11px] font-medium text-ng-text-muted">
         Change Detection
@@ -143,7 +143,7 @@
     <!-- Phase 3: Rendering (DOM & Browser Paint) -->
     <div
       aria-label="Subgrafo Rendering"
-      class="mt-1 flex w-full flex-col items-center rounded-xl border border-ng-border bg-ng-bg/60 p-3.5"
+      class="mt-1 flex w-full flex-col items-center rounded-xl border border-ng-border bg-ng-bg/60 p-2.5 sm:p-3.5"
     >
       <div class="mb-2.5 flex w-full flex-wrap items-center justify-between gap-2">
         <span class="rounded-lg border border-ng-border bg-ng-surface px-2.5 py-0.5 font-mono text-[11px] font-medium text-ng-text-muted">

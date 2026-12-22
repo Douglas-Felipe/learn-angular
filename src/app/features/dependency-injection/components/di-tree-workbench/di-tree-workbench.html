@@ -14,7 +14,7 @@
     </h1>
 
     <p class="max-w-3xl text-sm leading-[1.65] text-ng-text-muted sm:text-base">
-      Altere o <code class="font-mono text-ng-text">autoProvided</code> do serviço, onde o provider é declarado e os modificadores de busca na esquerda para observar em tempo real como o Angular percorre
+      Altere o <code class="font-mono text-ng-text">autoProvided</code> do serviço, onde o provider é declarado e os modificadores de busca para observar em tempo real como o Angular percorre
       <app-term-tooltip
         data-testid="di-lab-term-element"
         [label]="glossary.elementInjector.label"
@@ -80,7 +80,7 @@
     <div class="space-y-5">
       <section
         aria-label="Configuração do serviço, providers e modificadores"
-        class="ng-card ui-card-stage space-y-5 p-5"
+        class="ng-card ui-card-stage space-y-5"
       >
         <!-- 1. Service autoProvided Toggle -->
         <div class="space-y-2">
@@ -95,7 +95,7 @@
             (click)="toggleAutoProvided()"
             [class]="toggleButtonClass(isAutoProvided()) + ' w-full'"
           >
-            <span class="min-w-0 truncate">
+            <span class="min-w-0 wrap-anywhere sm:truncate">
               {{
                 isAutoProvided()
                   ? '@Service() • autoProvided: true'
@@ -120,7 +120,7 @@
               (click)="toggleProvider('child')"
               [class]="toggleButtonClass(providers().child)"
             >
-              <span class="min-w-0 truncate">ChildComponent</span>
+              <span class="min-w-0 wrap-anywhere sm:truncate">ChildComponent</span>
               <app-di-toggle-switch [checked]="providers().child" />
             </button>
 
@@ -132,7 +132,7 @@
               (click)="toggleProvider('appRoot')"
               [class]="toggleButtonClass(providers().appRoot)"
             >
-              <span class="min-w-0 truncate">AppRootComponent</span>
+              <span class="min-w-0 wrap-anywhere sm:truncate">AppRootComponent</span>
               <app-di-toggle-switch [checked]="providers().appRoot" />
             </button>
 
@@ -154,7 +154,7 @@
                 ' sm:col-span-2'
               "
             >
-              <span class="min-w-0 truncate">Root (ApplicationConfig.providers)</span>
+              <span class="min-w-0 wrap-anywhere sm:truncate">Root (ApplicationConfig.providers)</span>
               <span class="flex shrink-0 items-center gap-1.5">
                 @if (isAutoProvided()) {
                   <span class="text-[10px] text-ng-text-subtle">AUTO</span>
@@ -205,7 +205,7 @@
                 (click)="toggleModifier(mod.key)"
                 [class]="toggleButtonClass(modifiers()[mod.key])"
               >
-                <span class="min-w-0 truncate">{{ mod.flagSnippet }}</span>
+                <span class="min-w-0 wrap-anywhere sm:truncate">{{ mod.flagSnippet }}</span>
                 <app-di-toggle-switch [checked]="modifiers()[mod.key]" />
               </button>
             }

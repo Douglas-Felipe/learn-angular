@@ -1,8 +1,11 @@
 <aside
   [attr.data-collapsed]="isCollapsed()"
   [class]="
-    'ng-sidebar-surface flex h-screen shrink-0 flex-col text-ng-text transition-[width] duration-200 ease-out ' +
-    (isCollapsed() ? 'w-[68px]' : 'w-64')
+    'ng-sidebar-surface fixed top-0 left-0 z-50 flex h-dvh shrink-0 flex-col text-ng-text duration-200 ease-out motion-reduce:transition-none xl:visible xl:static xl:z-auto xl:translate-x-0 xl:transition-[width] ' +
+    (isOpen()
+      ? 'transition-[translate] '
+      : 'invisible -translate-x-full transition-[translate,visibility] ') +
+    (isCollapsed() ? 'w-[68px]' : 'w-72 max-w-[85vw] xl:w-64')
   "
   aria-label="Menu Lateral"
 >
@@ -62,7 +65,7 @@
       [attr.aria-expanded]="!isCollapsed()"
       [attr.aria-label]="isCollapsed() ? 'Expandir menu lateral' : 'Recolher menu lateral'"
       [title]="isCollapsed() ? 'Expandir menu lateral' : 'Recolher menu lateral'"
-      class="ui-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ng-border bg-ng-bg text-ng-text-muted hover:border-ng-purple/60 hover:bg-ng-surface-hover hover:text-ng-text"
+      class="ui-btn hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ng-border bg-ng-bg text-ng-text-muted hover:border-ng-purple/60 hover:bg-ng-surface-hover hover:text-ng-text xl:flex"
     >
       <svg
         class="h-4 w-4 transition-transform duration-200"
@@ -76,6 +79,26 @@
         <rect x="2.5" y="3.5" width="15" height="13" rx="2" />
         <path d="M7.5 3.5v13" />
         <path stroke-linecap="round" stroke-linejoin="round" d="m12.5 8-2 2 2 2" />
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      data-menu-close
+      data-testid="menu-close"
+      aria-label="Fechar menu de navegação"
+      (click)="isOpen.set(false)"
+      class="ui-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-ng-border bg-ng-bg text-ng-text-muted hover:border-ng-purple/60 hover:bg-ng-surface-hover hover:text-ng-text xl:hidden"
+    >
+      <svg
+        class="h-4 w-4"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        aria-hidden="true"
+      >
+        <path stroke-linecap="round" d="m5 5 10 10M15 5 5 15" />
       </svg>
     </button>
   </div>
@@ -242,6 +265,7 @@
               @for (child of item.children; track child.route) {
                 <a
                   [routerLink]="child.route"
+                  (click)="isOpen.set(false)"
                   routerLinkActive="bg-ng-purple/15 text-ng-text border-ng-crimson ng-active-glow"
                   [routerLinkActiveOptions]="{ exact: true }"
                   class="ui-btn group flex items-center justify-between gap-2 rounded-lg border border-transparent px-2.5 py-2 text-xs font-medium text-ng-text-muted hover:border-ng-purple/40 hover:bg-ng-surface-hover hover:text-ng-text"
@@ -262,6 +286,7 @@
       } @else {
         <a
           [routerLink]="item.route"
+          (click)="isOpen.set(false)"
           routerLinkActive="bg-ng-purple/15 text-ng-text border-ng-crimson ng-active-glow"
           [routerLinkActiveOptions]="{ exact: !!item.exact }"
           [attr.title]="isCollapsed() ? item.label + (item.description ? ' — ' + item.description : '') : null"

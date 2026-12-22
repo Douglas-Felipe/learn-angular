@@ -19,6 +19,7 @@ import { ReactivityGraph } from '../reactivity-graph/reactivity-graph';
   imports: [CodeDebuggerShell, ReactivityGraph, TermTooltip],
   selector: 'app-reactivity-workbench',
   templateUrl: './reactivity-workbench.html',
+  host: { class: 'block' },
 })
 export class ReactivityWorkbench {
   protected readonly glossary = REACTIVITY_GLOSSARY;

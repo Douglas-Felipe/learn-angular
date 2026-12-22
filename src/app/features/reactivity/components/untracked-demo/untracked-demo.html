@@ -1,4 +1,4 @@
-<section aria-labelledby="untracked-title" class="ng-card ui-card-stage space-y-5 p-5">
+<section aria-labelledby="untracked-title" class="ng-card ui-card-stage space-y-5">
   <div class="space-y-2">
     <h2 id="untracked-title" class="text-lg font-bold text-ng-text sm:text-xl">
       <code>untracked</code>: ler um valor sem reagir a ele
@@ -50,7 +50,7 @@
           <p class="text-sm text-ng-text-muted">{{ panel.summary }}</p>
         </div>
 
-        <div class="flex items-stretch font-mono text-xs">
+        <div class="flex items-stretch font-mono text-xs max-[359px]:flex-col max-[359px]:gap-3">
           <ul class="min-w-0 flex-1 space-y-3">
             @for (link of panel.links; track link.id) {
               <li [attr.data-link]="link.id" [attr.data-state]="link.state" class="flex items-center">
@@ -80,7 +80,7 @@
           <div
             data-testid="effect-box"
             [class]="
-              'flex w-28 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border-2 p-2 text-center transition-colors duration-200 ' +
+              'flex w-28 max-[359px]:w-auto shrink-0 flex-col items-center justify-center gap-1 rounded-lg border-2 p-2 text-center transition-colors duration-200 ' +
               panel.effectClasses
             "
           >

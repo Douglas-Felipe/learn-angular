@@ -1,4 +1,4 @@
-<div class="mx-auto max-w-6xl space-y-6 pb-10">
+<div class="mx-auto max-w-6xl space-y-6 pb-10 max-sm:wrap-anywhere">
   <!-- Header -->
   <header class="space-y-2 border-b border-ng-border pb-5">
     <div class="flex flex-wrap items-center gap-2.5">
@@ -50,7 +50,7 @@
   <!-- Control Bar + Mode Switcher + Stepper + Detailed Step Explanation -->
   <section
     aria-label="Controles e passos do fluxo Ivy"
-    class="ng-card ui-card-stage space-y-4 p-5"
+    class="ng-card ui-card-stage space-y-4"
   >
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ng-border/80 pb-4">
       <div class="flex flex-wrap items-center gap-2">
@@ -146,7 +146,7 @@
     </div>
 
     <!-- Detailed Explanation Box -->
-    <div class="space-y-3 rounded-xl border border-ng-border bg-ng-bg p-5">
+    <div class="space-y-3 rounded-xl border border-ng-border bg-ng-bg p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span data-testid="ivy-step-title" class="font-mono text-sm font-bold text-ng-purple">
           {{ currentStep().title }}
@@ -500,7 +500,7 @@
             "
           >
             <span>&lt;h3&gt;{{ profileTitle }}&lt;/h3&gt;</span>
-            <span class="text-xs">
+            <span class="shrink-0 text-xs">
               {{ currentStep().titleUpdatedNow ? 'Criado!' : '(intacto)' }}
             </span>
           </div>
@@ -540,7 +540,7 @@
             "
           >
             <span>&lt;button&gt;+1&lt;/button&gt;</span>
-            <span class="text-xs">
+            <span class="shrink-0 text-xs">
               {{ currentStep().staticNodesCreatedNow ? 'Criado (rf &amp; 1)' : '(intacto)' }}
             </span>
           </div>

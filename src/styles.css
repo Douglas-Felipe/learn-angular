@@ -165,9 +165,27 @@ html:not(.dark) {
     border-radius: 12px;
     border: 1px solid var(--color-ng-border);
     background-color: var(--color-ng-surface);
+    padding: 1rem;
     transition:
       border-color 180ms ease,
       background-color 180ms ease;
+
+    @variant sm {
+      padding: 1.25rem;
+    }
+  }
+
+  /* Tabela comparativa: rola dentro do card em telas estreitas. */
+  .ui-compare-table {
+    min-width: 36rem;
+
+    td:first-child {
+      min-width: 9rem;
+
+      @variant sm {
+        white-space: nowrap;
+      }
+    }
   }
 
   .ng-card-interactive:hover {

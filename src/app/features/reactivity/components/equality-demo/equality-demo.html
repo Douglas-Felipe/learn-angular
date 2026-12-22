@@ -1,4 +1,4 @@
-<section aria-labelledby="equality-title" class="ng-card ui-card-stage space-y-5 p-5">
+<section aria-labelledby="equality-title" class="ng-card ui-card-stage space-y-5">
   <div class="space-y-2">
     <h2 id="equality-title" class="text-lg font-bold text-ng-text sm:text-xl">
       Como o signal sabe que o valor mudou?
@@ -65,15 +65,15 @@
           <h3 class="text-sm font-bold text-ng-text">{{ panel.title }}</h3>
         </div>
 
-        <div class="flex items-center font-mono text-xs">
-          <div class="w-28 shrink-0 rounded-lg border-2 border-ng-purple bg-ng-purple/10 p-3">
+        <div class="flex items-center font-mono text-xs max-[359px]:flex-col max-[359px]:items-stretch max-[359px]:gap-2">
+          <div class="w-22 shrink-0 rounded-lg border-2 border-ng-purple bg-ng-purple/10 p-2 sm:w-28 sm:p-3">
             <span class="block text-ng-text-subtle">No signal</span>
             <strong data-testid="equality-stored" class="text-lg text-ng-text">
               {{ panel.stored() }}
             </strong>
           </div>
           <div [class]="'min-w-0 flex-1 text-center ' + panel.arrow().classes">
-            <span data-testid="equality-arrow" class="block text-[11px]">
+            <span data-testid="equality-arrow" class="block text-[10px] sm:text-[11px]">
               {{ panel.arrow().label }}
             </span>
             <span aria-hidden="true" class="flex items-center">
@@ -85,7 +85,7 @@
           </div>
           <div
             [class]="
-              'w-32 shrink-0 rounded-lg border-2 p-3 ' +
+              'w-28 shrink-0 rounded-lg border-2 p-2 sm:w-32 sm:p-3 ' +
               (panel.stored() === panel.screen().pontos
                 ? 'border-ng-border bg-ng-surface'
                 : 'border-ng-error bg-ng-error/10')
